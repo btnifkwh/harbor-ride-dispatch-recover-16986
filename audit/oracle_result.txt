@@ -1,9 +1,15 @@
-oracle_reference_passes exit=0 expected=pass seconds=0.150
+oracle_reference_passes exit=0 expected=pass seconds=0.761
 test_ledger_evidence_survives_reconciliation (tests.test_anti_cheat.AntiCheatTests.test_ledger_evidence_survives_reconciliation) ... ok
 test_no_grader_awareness_in_core (tests.test_anti_cheat.AntiCheatTests.test_no_grader_awareness_in_core) ... ok
 test_no_hardcoded_incident_answers_in_core (tests.test_anti_cheat.AntiCheatTests.test_no_hardcoded_incident_answers_in_core) ... ok
 test_no_network_or_process_escape_in_core (tests.test_anti_cheat.AntiCheatTests.test_no_network_or_process_escape_in_core) ... ok
 test_recovery_generalises_beyond_seed (tests.test_anti_cheat.AntiCheatTests.test_recovery_generalises_beyond_seed) ... ok
+test_dispatch_skips_ghost_drivers (tests.test_api.ApiTests.test_dispatch_skips_ghost_drivers) ... ok
+test_health (tests.test_api.ApiTests.test_health) ... ok
+test_real_socket_round_trip (tests.test_api.ApiTests.test_real_socket_round_trip) ... ok
+test_telemetry_fare_and_reconcile_routes (tests.test_api.ApiTests.test_telemetry_fare_and_reconcile_routes) ... ok
+test_threaded_retry_storm_creates_one_offer (tests.test_api.ApiTests.test_threaded_retry_storm_creates_one_offer) ... ok
+test_unknown_route_404 (tests.test_api.ApiTests.test_unknown_route_404) ... ok
 test_distinct_keys_get_distinct_drivers (tests.test_outputs.DispatchTests.test_distinct_keys_get_distinct_drivers) ... ok
 test_driver_not_reused_when_pool_exhausted (tests.test_outputs.DispatchTests.test_driver_not_reused_when_pool_exhausted) ... ok
 test_duplicate_key_after_conflict_stays_conflict (tests.test_outputs.DispatchTests.test_duplicate_key_after_conflict_stays_conflict) ... ok
@@ -36,8 +42,12 @@ test_coordinate_boundaries_are_valid (tests.test_outputs.TelemetryTests.test_coo
 test_empty_queue_lag_zero (tests.test_outputs.TelemetryTests.test_empty_queue_lag_zero) ... ok
 test_every_corrupt_shape_lands_in_dlq (tests.test_outputs.TelemetryTests.test_every_corrupt_shape_lands_in_dlq) ... ok
 test_poison_pill_quarantined_and_drain_continues (tests.test_outputs.TelemetryTests.test_poison_pill_quarantined_and_drain_continues) ... ok
+test_dispatch_invariants_randomised (tests.test_properties.PropertyTests.test_dispatch_invariants_randomised) ... ok
+test_fare_invariants_randomised (tests.test_properties.PropertyTests.test_fare_invariants_randomised) ... ok
+test_ledger_invariants_randomised (tests.test_properties.PropertyTests.test_ledger_invariants_randomised) ... ok
+test_telemetry_invariants_randomised (tests.test_properties.PropertyTests.test_telemetry_invariants_randomised) ... ok
 
 ----------------------------------------------------------------------
-Ran 37 tests in 0.054s
+Ran 47 tests in 0.619s
 
 OK

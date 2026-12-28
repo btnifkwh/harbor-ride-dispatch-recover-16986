@@ -1,56 +1,56 @@
 {
   "all_ok": true,
-  "duration_seconds": 8.075,
+  "duration_seconds": 13.499,
   "steps": [
     {
       "step": "nop_baseline_fails",
       "ok": true,
-      "detail": "exit=1 seconds=0.160 Ran 37 tests in 0.059s"
+      "detail": "exit=1 seconds=0.739 Ran 47 tests in 0.572s"
     },
     {
       "step": "oracle_reference_passes",
       "ok": true,
-      "detail": "exit=0 seconds=0.150 Ran 37 tests in 0.054s"
+      "detail": "exit=0 seconds=0.761 Ran 47 tests in 0.619s"
     },
     {
       "step": "alt_impl_passes",
       "ok": true,
-      "detail": "exit=0 seconds=0.156 Ran 37 tests in 0.059s"
+      "detail": "exit=0 seconds=0.762 Ran 47 tests in 0.620s"
     },
     {
       "step": "negative_controls",
       "ok": true,
-      "detail": "exit=0 seconds=1.102 negative_controls=5 all_rejected=True"
+      "detail": "exit=0 seconds=4.096 negative_controls=5 all_rejected=True"
     },
     {
       "step": "mutation_testing",
       "ok": true,
-      "detail": "exit=0 seconds=5.742 {\"total_mutants\": 30, \"killed\": 30, \"kill_rate_percent\": 100.0, \"duration_seconds\": 5.682}"
+      "detail": "exit=0 seconds=5.744 {\"total_mutants\": 30, \"killed\": 30, \"kill_rate_percent\": 100.0, \"duration_seconds\": 5.681}"
     },
     {
       "step": "milestones_replay",
       "ok": true,
-      "detail": "exit=0 seconds=0.091 {\"dag_acyclic\": true, \"expectations\": {\"m1_all_faults_present\": true, \"m2_ghost_fixed_only\": true, \"m3_telemetry_fixed\": true, \"m4_all_slos\": true}, \"trace_rows"
+      "detail": "exit=0 seconds=0.093 {\"dag_acyclic\": true, \"expectations\": {\"m1_all_faults_present\": true, \"m2_ghost_fixed_only\": true, \"m3_telemetry_fixed\": true, \"m4_all_slos\": true}, \"trace_rows"
     },
     {
       "step": "reproducibility",
       "ok": true,
-      "detail": "exit=0 seconds=0.094 incident_dump_sha256=8e5d37c25a77df6152459a1149a2e21a9ec42dff9796ad9f38862dcc684238da"
+      "detail": "exit=0 seconds=0.090 incident_dump_sha256=8e5d37c25a77df6152459a1149a2e21a9ec42dff9796ad9f38862dcc684238da"
     },
     {
       "step": "isolated_trial",
       "ok": true,
-      "detail": "exit=0 seconds=0.283 {\"trial_passed\": true, \"total_ms\": 222, \"withheld\": [\"tests\", \"solution\", \"checkpoints\", \"audit\"]}"
+      "detail": "exit=0 seconds=0.893 {\"trial_passed\": true, \"total_ms\": 834, \"withheld\": [\"tests\", \"solution\", \"checkpoints\", \"audit\"]}"
     },
     {
       "step": "spdx_compliance",
       "ok": true,
-      "detail": "exit=0 seconds=0.092 real_pii_or_credentials=none_by_construction_synthetic_seed_416986"
+      "detail": "exit=0 seconds=0.112 real_pii_or_credentials=none_by_construction_synthetic_seed_416986"
     },
     {
       "step": "sha256sums",
       "ok": true,
-      "detail": "files=67 verified=67"
+      "detail": "files=73 verified=73"
     }
   ]
 }

@@ -72,3 +72,27 @@ provided for the containerised replay with pinned versions and clean
 teardown. The isolated trial is a clean-room replay of the reference
 submission with the grader withheld during solve, recorded with real
 durations in audit/model_trial_log.jsonl.
+
+## API surface
+
+environment/app/server.py exposes the recovery core over HTTP with
+the standard library only: GET /health, POST /api/v1/dispatch,
+POST /api/v1/dispatch/batch, POST /api/v1/telemetry/drain,
+POST /api/v1/fares/confirm and POST /api/v1/earnings/reconcile.
+A lock serialises the stateful dispatch front door, so a sixteen way
+threaded retry storm over the service still creates exactly one
+offer and fifteen conflicts. tests/test_api.py covers the routes, the
+storm and a real socket round trip. tests/test_properties.py adds
+seeded property tests: hundreds of randomised dispatch, telemetry,
+fare and ledger incidents asserting the invariants directly.
+
+## Rollback and teardown verification
+
+Rollback is a file restore, not a data migration: the trip ledger was
+never edited, so reverting environment/app/recovery.py to the M1
+checkpoint snapshot returns the exact incident baseline, and the
+append-only adjustment rows remain as the audit record of the
+recovery. After docker compose down with volumes removed, verify
+teardown with docker compose ps and docker volume ls; both must show
+no project resources before the next clean-room run. Operator SLO
+queries for the Postgres replay live in environment/queries.sql.

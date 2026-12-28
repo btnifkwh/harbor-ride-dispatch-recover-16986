@@ -15,11 +15,15 @@
   "project_license": "MIT",
   "imports_found": [
     "ast",
+    "concurrent",
     "copy",
     "datetime",
     "decimal",
     "environment",
+    "fractions",
+    "functools",
     "hashlib",
+    "http",
     "importlib",
     "json",
     "math",
@@ -31,6 +35,7 @@
     "subprocess",
     "sys",
     "tempfile",
+    "threading",
     "time",
     "unittest"
   ],

@@ -68,3 +68,9 @@ Standard library only. No network, no subprocess escapes, no reading
 the grader, no memorising seed answers: the grader replays other
 seeds and other shapes, and the anti-cheat suite scans for hardcoded
 incident values. Keep money in integer cents and multipliers exact.
+
+## API surface
+
+environment/app/server.py already routes HTTP calls into the four
+recovery functions. Your fix belongs in the recovery core; the API,
+the CLI and the grader must all observe the same recovered behaviour.

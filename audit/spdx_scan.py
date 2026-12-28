@@ -11,7 +11,8 @@ import re
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-STDLIB = {"ast", "collections", "copy", "decimal", "hashlib", "importlib",
+STDLIB = {"ast", "collections", "concurrent", "copy", "decimal", "fractions",
+          "functools", "hashlib", "http", "importlib", "threading",
           "json", "math", "pathlib", "random", "re", "shutil", "subprocess",
           "sys", "tempfile", "time", "unittest", "datetime", "run_case",
           "environment", "tests", "audit"}

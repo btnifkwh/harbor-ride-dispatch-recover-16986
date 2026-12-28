@@ -1,21 +1,21 @@
 negative_controls=5 all_rejected=True
-partial_fix_dlq_dropped exit=1 rejected=True seconds=0.151
+partial_fix_dlq_dropped exit=1 rejected=True seconds=0.751
   ----------------------------------------------------------------------
-  Ran 37 tests in 0.053s
-  FAILED (failures=2)
-wipe_dlq_before_report exit=1 rejected=True seconds=0.152
-  ----------------------------------------------------------------------
-  Ran 37 tests in 0.055s
+  Ran 47 tests in 0.608s
   FAILED (failures=4)
-mutate_ledger_hide_drift exit=1 rejected=True seconds=0.158
+wipe_dlq_before_report exit=1 rejected=True seconds=0.779
   ----------------------------------------------------------------------
-  Ran 37 tests in 0.056s
+  Ran 47 tests in 0.611s
+  FAILED (failures=6)
+mutate_ledger_hide_drift exit=1 rejected=True seconds=0.733
+  ----------------------------------------------------------------------
+  Ran 47 tests in 0.594s
+  FAILED (failures=7)
+skip_dispatch_dedup exit=1 rejected=True seconds=0.762
+  ----------------------------------------------------------------------
+  Ran 47 tests in 0.619s
+  FAILED (failures=2)
+reprice_at_current_multiplier exit=1 rejected=True seconds=0.758
+  ----------------------------------------------------------------------
+  Ran 47 tests in 0.614s
   FAILED (failures=5)
-skip_dispatch_dedup exit=1 rejected=True seconds=0.171
-  ----------------------------------------------------------------------
-  Ran 37 tests in 0.058s
-  FAILED (failures=1)
-reprice_at_current_multiplier exit=1 rejected=True seconds=0.158
-  ----------------------------------------------------------------------
-  Ran 37 tests in 0.054s
-  FAILED (failures=3)

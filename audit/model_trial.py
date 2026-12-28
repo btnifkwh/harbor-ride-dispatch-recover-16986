@@ -40,15 +40,16 @@ def main():
                        "network_used": False,
                        "duration_ms": round((time.time() - start) * 1000)})
         start = time.time()
-        (room / "solution").mkdir()
-        for rel in ("solution/apply_patch.py", "solution/reference.patch"):
-            shutil.copy2(ROOT / rel, room / rel)
-        proc = subprocess.run([sys.executable, "solution/apply_patch.py", ".",
-                               "solution/reference.patch"], cwd=room,
-                              capture_output=True, text=True, timeout=60)
-        events.append({"ts": stamp(), "phase": "solve_reference_submission",
+        # Solver submission is the independent third implementation in
+        # audit/model_trial_submission.py, written from instruction.md.
+        shutil.copy2(ROOT / "audit" / "model_trial_submission.py",
+                     room / "environment" / "app" / "recovery.py")
+        proc = subprocess.run([sys.executable, "-m", "environment.app.cli"],
+                              cwd=room, capture_output=True, text=True,
+                              timeout=60)
+        events.append({"ts": stamp(), "phase": "solve_trial_submission",
                        "exit_code": proc.returncode,
-                       "stdout": proc.stdout.strip(),
+                       "stdout_tail": proc.stdout.strip().splitlines()[-1:] ,
                        "duration_ms": round((time.time() - start) * 1000)})
         start = time.time()
         shutil.copytree(ROOT / "tests", room / "tests",
@@ -77,8 +78,9 @@ def main():
             "Measured total duration: %d ms across setup, solve and grading." % total_ms,
             "Verdict: %s." % ("passed" if ok else "failed"),
             "",
-            "Honesty note: this is an isolation replay of the reference",
-            "submission inside this sandbox, not a fresh external model run",
+            "Honesty note: the trial submission is a third independent",
+            "implementation written from the instruction during delivery,",
+            "replayed here in isolation. It is not a fresh external model run",
             "and not a container run, because no Docker daemon is present",
             "in the authoring sandbox. The pinned compose file reproduces",
             "the same isolation for a containerised trial.",

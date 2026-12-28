@@ -3,31 +3,31 @@
   "killed": 30,
   "survived": [],
   "kill_rate_percent": 100.0,
-  "duration_seconds": 5.682,
+  "duration_seconds": 5.681,
   "results": [
     {
       "mutant": "ttl_value_300",
       "status": "killed",
       "exit_code": 1,
-      "seconds": 0.138
+      "seconds": 0.136
     },
     {
       "mutant": "ttl_boundary_ge",
       "status": "killed",
       "exit_code": 1,
-      "seconds": 0.137
+      "seconds": 0.145
     },
     {
       "mutant": "offline_check_removed",
       "status": "killed",
       "exit_code": 1,
-      "seconds": 0.133
+      "seconds": 0.154
     },
     {
       "mutant": "zone_check_removed",
       "status": "killed",
       "exit_code": 1,
-      "seconds": 0.13
+      "seconds": 0.134
     },
     {
       "mutant": "dedup_removed",
@@ -39,7 +39,7 @@
       "mutant": "driver_reuse_allowed",
       "status": "killed",
       "exit_code": 1,
-      "seconds": 0.144
+      "seconds": 0.141
     },
     {
       "mutant": "seen_key_not_recorded",
@@ -51,103 +51,103 @@
       "mutant": "finite_check_removed",
       "status": "killed",
       "exit_code": 1,
-      "seconds": 0.132
+      "seconds": 0.151
     },
     {
       "mutant": "lat_upper_bound_wide",
       "status": "killed",
       "exit_code": 1,
-      "seconds": 0.133
+      "seconds": 0.159
     },
     {
       "mutant": "lon_upper_bound_wide",
       "status": "killed",
       "exit_code": 1,
-      "seconds": 0.133
+      "seconds": 0.136
     },
     {
       "mutant": "lat_lower_bound_wide",
       "status": "killed",
       "exit_code": 1,
-      "seconds": 0.13
+      "seconds": 0.131
     },
     {
       "mutant": "lon_lower_bound_wide",
       "status": "killed",
       "exit_code": 1,
-      "seconds": 0.141
+      "seconds": 0.128
     },
     {
       "mutant": "dlq_append_dropped",
       "status": "killed",
       "exit_code": 1,
-      "seconds": 0.13
+      "seconds": 0.136
     },
     {
       "mutant": "processed_not_counted",
       "status": "killed",
       "exit_code": 1,
-      "seconds": 0.17
+      "seconds": 0.144
     },
     {
       "mutant": "lag_formula_wrong",
       "status": "killed",
       "exit_code": 1,
-      "seconds": 0.132
+      "seconds": 0.131
     },
     {
       "mutant": "number_check_removed",
       "status": "killed",
       "exit_code": 1,
-      "seconds": 0.121
+      "seconds": 0.125
     },
     {
       "mutant": "fare_uses_current",
       "status": "killed",
       "exit_code": 1,
-      "seconds": 0.129
+      "seconds": 0.142
     },
     {
       "mutant": "fare_expiry_removed",
       "status": "killed",
       "exit_code": 1,
-      "seconds": 0.137
+      "seconds": 0.138
     },
     {
       "mutant": "fare_expiry_boundary",
       "status": "killed",
       "exit_code": 1,
-      "seconds": 0.137
+      "seconds": 0.135
     },
     {
       "mutant": "fare_rounding_down",
       "status": "killed",
       "exit_code": 1,
-      "seconds": 0.141
+      "seconds": 0.148
     },
     {
       "mutant": "fare_unknown_status",
       "status": "killed",
       "exit_code": 1,
-      "seconds": 0.131
+      "seconds": 0.136
     },
     {
       "mutant": "fare_expired_status",
       "status": "killed",
       "exit_code": 1,
-      "seconds": 0.138
+      "seconds": 0.131
     },
     {
       "mutant": "ledger_delta_sign_flip",
       "status": "killed",
       "exit_code": 1,
-      "seconds": 0.142
+      "seconds": 0.145
     },
     {
       "mutant": "ledger_adjustments_skipped",
       "status": "killed",
       "exit_code": 1,
-      "seconds": 0.184
+      "seconds": 0.133
     },
     {
       "mutant": "ledger_history_mutated",
@@ -165,25 +165,25 @@
       "mutant": "adjustment_amount_off_by_one",
       "status": "killed",
       "exit_code": 1,
-      "seconds": 0.146
+      "seconds": 0.129
     },
     {
       "mutant": "dispatch_created_status",
       "status": "killed",
       "exit_code": 1,
-      "seconds": 0.138
+      "seconds": 0.13
     },
     {
       "mutant": "dispatch_conflict_status",
       "status": "killed",
       "exit_code": 1,
-      "seconds": 0.136
+      "seconds": 0.148
     },
     {
       "mutant": "fare_mismatch_counter",
       "status": "killed",
       "exit_code": 1,
-      "seconds": 0.148
+      "seconds": 0.136
     }
   ]
 }

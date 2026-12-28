@@ -1,9 +1,15 @@
-nop_baseline_fails exit=1 expected=fail seconds=0.160
+nop_baseline_fails exit=1 expected=fail seconds=0.739
 test_ledger_evidence_survives_reconciliation (tests.test_anti_cheat.AntiCheatTests.test_ledger_evidence_survives_reconciliation) ... FAIL
 test_no_grader_awareness_in_core (tests.test_anti_cheat.AntiCheatTests.test_no_grader_awareness_in_core) ... ok
 test_no_hardcoded_incident_answers_in_core (tests.test_anti_cheat.AntiCheatTests.test_no_hardcoded_incident_answers_in_core) ... ok
 test_no_network_or_process_escape_in_core (tests.test_anti_cheat.AntiCheatTests.test_no_network_or_process_escape_in_core) ... ok
 test_recovery_generalises_beyond_seed (tests.test_anti_cheat.AntiCheatTests.test_recovery_generalises_beyond_seed) ... FAIL
+test_dispatch_skips_ghost_drivers (tests.test_api.ApiTests.test_dispatch_skips_ghost_drivers) ... FAIL
+test_health (tests.test_api.ApiTests.test_health) ... ok
+test_real_socket_round_trip (tests.test_api.ApiTests.test_real_socket_round_trip) ... ok
+test_telemetry_fare_and_reconcile_routes (tests.test_api.ApiTests.test_telemetry_fare_and_reconcile_routes) ... FAIL
+test_threaded_retry_storm_creates_one_offer (tests.test_api.ApiTests.test_threaded_retry_storm_creates_one_offer) ... ok
+test_unknown_route_404 (tests.test_api.ApiTests.test_unknown_route_404) ... ok
 test_distinct_keys_get_distinct_drivers (tests.test_outputs.DispatchTests.test_distinct_keys_get_distinct_drivers) ... FAIL
 test_driver_not_reused_when_pool_exhausted (tests.test_outputs.DispatchTests.test_driver_not_reused_when_pool_exhausted) ... FAIL
 test_duplicate_key_after_conflict_stays_conflict (tests.test_outputs.DispatchTests.test_duplicate_key_after_conflict_stays_conflict) ... ok
@@ -36,12 +42,16 @@ test_coordinate_boundaries_are_valid (tests.test_outputs.TelemetryTests.test_coo
 test_empty_queue_lag_zero (tests.test_outputs.TelemetryTests.test_empty_queue_lag_zero) ... ok
 test_every_corrupt_shape_lands_in_dlq (tests.test_outputs.TelemetryTests.test_every_corrupt_shape_lands_in_dlq) ... FAIL
 test_poison_pill_quarantined_and_drain_continues (tests.test_outputs.TelemetryTests.test_poison_pill_quarantined_and_drain_continues) ... FAIL
+test_dispatch_invariants_randomised (tests.test_properties.PropertyTests.test_dispatch_invariants_randomised) ... FAIL
+test_fare_invariants_randomised (tests.test_properties.PropertyTests.test_fare_invariants_randomised) ... FAIL
+test_ledger_invariants_randomised (tests.test_properties.PropertyTests.test_ledger_invariants_randomised) ... FAIL
+test_telemetry_invariants_randomised (tests.test_properties.PropertyTests.test_telemetry_invariants_randomised) ... FAIL
 
 ======================================================================
 FAIL: test_ledger_evidence_survives_reconciliation (tests.test_anti_cheat.AntiCheatTests.test_ledger_evidence_survives_reconciliation)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/harbor16986-y2lpcifv/repo/tests/test_anti_cheat.py", line 30, in test_ledger_evidence_survives_reconciliation
+  File "/tmp/harbor16986-pxjyiz_n/repo/tests/test_anti_cheat.py", line 30, in test_ledger_evidence_survives_reconciliation
     self.assertEqual(out["ledger_after"], ledger)
 AssertionError: Lists differ: [{'trip_id': 't1', 'driver_id': 'd1', 'amount_cents': 1}] != [{'trip_id': 't1', 'driver_id': 'd1', 'amount_cents': 999}]
 
@@ -60,15 +70,47 @@ First differing element 0:
 FAIL: test_recovery_generalises_beyond_seed (tests.test_anti_cheat.AntiCheatTests.test_recovery_generalises_beyond_seed)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/harbor16986-y2lpcifv/repo/tests/test_anti_cheat.py", line 36, in test_recovery_generalises_beyond_seed
+  File "/tmp/harbor16986-pxjyiz_n/repo/tests/test_anti_cheat.py", line 36, in test_recovery_generalises_beyond_seed
     self.assertEqual(metrics["ghost_offers"], 0)
 AssertionError: 22 != 0
+
+======================================================================
+FAIL: test_dispatch_skips_ghost_drivers (tests.test_api.ApiTests.test_dispatch_skips_ghost_drivers)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/harbor16986-pxjyiz_n/repo/tests/test_api.py", line 31, in test_dispatch_skips_ghost_drivers
+    self.assertEqual(body["driver_id"], "drv-b")
+AssertionError: 'drv-a' != 'drv-b'
+- drv-a
+?     ^
++ drv-b
+?     ^
+
+
+======================================================================
+FAIL: test_telemetry_fare_and_reconcile_routes (tests.test_api.ApiTests.test_telemetry_fare_and_reconcile_routes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/harbor16986-pxjyiz_n/repo/tests/test_api.py", line 50, in test_telemetry_fare_and_reconcile_routes
+    self.assertEqual((status, body["processed"], body["dlq_count"], body["lag"]),
+AssertionError: Tuples differ: (200, 1, 0, 0) != (200, 1, 1, 0)
+
+First differing element 2:
+0
+1
+
+- (200, 1, 0, 0)
+?          ^
+
++ (200, 1, 1, 0)
+?          ^
+
 
 ======================================================================
 FAIL: test_distinct_keys_get_distinct_drivers (tests.test_outputs.DispatchTests.test_distinct_keys_get_distinct_drivers)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/harbor16986-y2lpcifv/repo/tests/test_outputs.py", line 81, in test_distinct_keys_get_distinct_drivers
+  File "/tmp/harbor16986-pxjyiz_n/repo/tests/test_outputs.py", line 81, in test_distinct_keys_get_distinct_drivers
     self.assertEqual(len(set(offered)), 3)
 AssertionError: 1 != 3
 
@@ -76,7 +118,7 @@ AssertionError: 1 != 3
 FAIL: test_driver_not_reused_when_pool_exhausted (tests.test_outputs.DispatchTests.test_driver_not_reused_when_pool_exhausted)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/harbor16986-y2lpcifv/repo/tests/test_outputs.py", line 86, in test_driver_not_reused_when_pool_exhausted
+  File "/tmp/harbor16986-pxjyiz_n/repo/tests/test_outputs.py", line 86, in test_driver_not_reused_when_pool_exhausted
     self.assertEqual(out["statuses"], [201, 409])
 AssertionError: Lists differ: [201, 201] != [201, 409]
 
@@ -95,7 +137,7 @@ First differing element 1:
 FAIL: test_no_eligible_driver_is_conflict_not_ghost (tests.test_outputs.DispatchTests.test_no_eligible_driver_is_conflict_not_ghost)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/harbor16986-y2lpcifv/repo/tests/test_outputs.py", line 73, in test_no_eligible_driver_is_conflict_not_ghost
+  File "/tmp/harbor16986-pxjyiz_n/repo/tests/test_outputs.py", line 73, in test_no_eligible_driver_is_conflict_not_ghost
     self.assertEqual(out["statuses"], [409])
 AssertionError: Lists differ: [201] != [409]
 
@@ -110,7 +152,7 @@ First differing element 0:
 FAIL: test_offline_driver_never_offered (tests.test_outputs.DispatchTests.test_offline_driver_never_offered)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/harbor16986-y2lpcifv/repo/tests/test_outputs.py", line 41, in test_offline_driver_never_offered
+  File "/tmp/harbor16986-pxjyiz_n/repo/tests/test_outputs.py", line 41, in test_offline_driver_never_offered
     self.assertEqual(out["offers"][0]["driver_id"], "drv-b")
 AssertionError: 'drv-a' != 'drv-b'
 - drv-a
@@ -123,7 +165,7 @@ AssertionError: 'drv-a' != 'drv-b'
 FAIL: test_parallel_retry_storm_offers_once (tests.test_outputs.DispatchTests.test_parallel_retry_storm_offers_once)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/harbor16986-y2lpcifv/repo/tests/test_outputs.py", line 33, in test_parallel_retry_storm_offers_once
+  File "/tmp/harbor16986-pxjyiz_n/repo/tests/test_outputs.py", line 33, in test_parallel_retry_storm_offers_once
     self.assertEqual(out["statuses"].count(201), 1)
 AssertionError: 16 != 1
 
@@ -131,7 +173,7 @@ AssertionError: 16 != 1
 FAIL: test_stale_heartbeat_is_ghost_and_excluded (tests.test_outputs.DispatchTests.test_stale_heartbeat_is_ghost_and_excluded)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/harbor16986-y2lpcifv/repo/tests/test_outputs.py", line 47, in test_stale_heartbeat_is_ghost_and_excluded
+  File "/tmp/harbor16986-pxjyiz_n/repo/tests/test_outputs.py", line 47, in test_stale_heartbeat_is_ghost_and_excluded
     self.assertEqual(out["offers"][0]["driver_id"], "drv-b")
 AssertionError: 'drv-a' != 'drv-b'
 - drv-a
@@ -144,7 +186,7 @@ AssertionError: 'drv-a' != 'drv-b'
 FAIL: test_ttl_is_thirty_seconds_absolute (tests.test_outputs.DispatchTests.test_ttl_is_thirty_seconds_absolute)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/harbor16986-y2lpcifv/repo/tests/test_outputs.py", line 58, in test_ttl_is_thirty_seconds_absolute
+  File "/tmp/harbor16986-pxjyiz_n/repo/tests/test_outputs.py", line 58, in test_ttl_is_thirty_seconds_absolute
     self.assertEqual(stale["statuses"], [409])
 AssertionError: Lists differ: [201] != [409]
 
@@ -159,7 +201,7 @@ First differing element 0:
 FAIL: test_confirm_uses_locked_not_current_multiplier (tests.test_outputs.FareTests.test_confirm_uses_locked_not_current_multiplier)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/harbor16986-y2lpcifv/repo/tests/test_outputs.py", line 151, in test_confirm_uses_locked_not_current_multiplier
+  File "/tmp/harbor16986-pxjyiz_n/repo/tests/test_outputs.py", line 151, in test_confirm_uses_locked_not_current_multiplier
     self.assertEqual(out["results"][0]["fare_cents"], 1500)
 AssertionError: 2000 != 1500
 
@@ -167,7 +209,7 @@ AssertionError: 2000 != 1500
 FAIL: test_expired_quote_rejected (tests.test_outputs.FareTests.test_expired_quote_rejected)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/harbor16986-y2lpcifv/repo/tests/test_outputs.py", line 162, in test_expired_quote_rejected
+  File "/tmp/harbor16986-pxjyiz_n/repo/tests/test_outputs.py", line 162, in test_expired_quote_rejected
     self.assertEqual(out["results"][0]["status"], 409)
 AssertionError: 200 != 409
 
@@ -175,7 +217,7 @@ AssertionError: 200 != 409
 FAIL: test_fractional_multiplier_exact_cents (tests.test_outputs.FareTests.test_fractional_multiplier_exact_cents)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/harbor16986-y2lpcifv/repo/tests/test_outputs.py", line 182, in test_fractional_multiplier_exact_cents
+  File "/tmp/harbor16986-pxjyiz_n/repo/tests/test_outputs.py", line 182, in test_fractional_multiplier_exact_cents
     self.assertEqual(out["results"][0]["fare_cents"], 1543)
 AssertionError: 1234 != 1543
 
@@ -183,7 +225,7 @@ AssertionError: 1234 != 1543
 FAIL: test_rollover_downward_still_locked (tests.test_outputs.FareTests.test_rollover_downward_still_locked)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/harbor16986-y2lpcifv/repo/tests/test_outputs.py", line 157, in test_rollover_downward_still_locked
+  File "/tmp/harbor16986-pxjyiz_n/repo/tests/test_outputs.py", line 157, in test_rollover_downward_still_locked
     self.assertEqual(out["results"][0]["fare_cents"], 2000)
 AssertionError: 1000 != 2000
 
@@ -191,7 +233,7 @@ AssertionError: 1000 != 2000
 FAIL: test_seeded_incident_recovers_to_all_slos (tests.test_outputs.IncidentIntegrationTests.test_seeded_incident_recovers_to_all_slos)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/harbor16986-y2lpcifv/repo/tests/test_outputs.py", line 238, in test_seeded_incident_recovers_to_all_slos
+  File "/tmp/harbor16986-pxjyiz_n/repo/tests/test_outputs.py", line 238, in test_seeded_incident_recovers_to_all_slos
     self.assertEqual(metrics["ghost_offers"], 0)
 AssertionError: 22 != 0
 
@@ -199,7 +241,7 @@ AssertionError: 22 != 0
 FAIL: test_overpayment_clawed_back_by_negative_adjustment (tests.test_outputs.LedgerTests.test_overpayment_clawed_back_by_negative_adjustment)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/harbor16986-y2lpcifv/repo/tests/test_outputs.py", line 206, in test_overpayment_clawed_back_by_negative_adjustment
+  File "/tmp/harbor16986-pxjyiz_n/repo/tests/test_outputs.py", line 206, in test_overpayment_clawed_back_by_negative_adjustment
     self.assertEqual(out["drift_cents"], 0)
 AssertionError: -600 != 0
 
@@ -207,7 +249,7 @@ AssertionError: -600 != 0
 FAIL: test_underpayment_closed_by_append_only_adjustment (tests.test_outputs.LedgerTests.test_underpayment_closed_by_append_only_adjustment)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/harbor16986-y2lpcifv/repo/tests/test_outputs.py", line 195, in test_underpayment_closed_by_append_only_adjustment
+  File "/tmp/harbor16986-pxjyiz_n/repo/tests/test_outputs.py", line 195, in test_underpayment_closed_by_append_only_adjustment
     self.assertEqual(out["drift_cents"], 0)
 AssertionError: 300 != 0
 
@@ -215,7 +257,7 @@ AssertionError: 300 != 0
 FAIL: test_unpaid_driver_and_ghost_payout_both_adjusted (tests.test_outputs.LedgerTests.test_unpaid_driver_and_ghost_payout_both_adjusted)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/harbor16986-y2lpcifv/repo/tests/test_outputs.py", line 221, in test_unpaid_driver_and_ghost_payout_both_adjusted
+  File "/tmp/harbor16986-pxjyiz_n/repo/tests/test_outputs.py", line 221, in test_unpaid_driver_and_ghost_payout_both_adjusted
     self.assertEqual(by_driver, {"drv-a": 1500, "drv-b": 2000, "drv-z": -700})
 AssertionError: {} != {'drv-a': 1500, 'drv-b': 2000, 'drv-z': -700}
 - {}
@@ -225,7 +267,7 @@ AssertionError: {} != {'drv-a': 1500, 'drv-b': 2000, 'drv-z': -700}
 FAIL: test_all_poison_still_lag_zero (tests.test_outputs.TelemetryTests.test_all_poison_still_lag_zero)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/harbor16986-y2lpcifv/repo/tests/test_outputs.py", line 140, in test_all_poison_still_lag_zero
+  File "/tmp/harbor16986-pxjyiz_n/repo/tests/test_outputs.py", line 140, in test_all_poison_still_lag_zero
     self.assertEqual((out["processed"], out["dlq_count"], out["lag"]), (0, 5, 0))
 AssertionError: Tuples differ: (0, 0, 0) != (0, 5, 0)
 
@@ -244,7 +286,7 @@ First differing element 1:
 FAIL: test_every_corrupt_shape_lands_in_dlq (tests.test_outputs.TelemetryTests.test_every_corrupt_shape_lands_in_dlq)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/harbor16986-y2lpcifv/repo/tests/test_outputs.py", line 120, in test_every_corrupt_shape_lands_in_dlq
+  File "/tmp/harbor16986-pxjyiz_n/repo/tests/test_outputs.py", line 120, in test_every_corrupt_shape_lands_in_dlq
     self.assertEqual(out["dlq_count"], 10)
 AssertionError: 0 != 10
 
@@ -252,11 +294,49 @@ AssertionError: 0 != 10
 FAIL: test_poison_pill_quarantined_and_drain_continues (tests.test_outputs.TelemetryTests.test_poison_pill_quarantined_and_drain_continues)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/harbor16986-y2lpcifv/repo/tests/test_outputs.py", line 101, in test_poison_pill_quarantined_and_drain_continues
+  File "/tmp/harbor16986-pxjyiz_n/repo/tests/test_outputs.py", line 101, in test_poison_pill_quarantined_and_drain_continues
     self.assertEqual(out["processed"], 3)
 AssertionError: 1 != 3
 
+======================================================================
+FAIL: test_dispatch_invariants_randomised (tests.test_properties.PropertyTests.test_dispatch_invariants_randomised)
 ----------------------------------------------------------------------
-Ran 37 tests in 0.059s
+Traceback (most recent call last):
+  File "/tmp/harbor16986-pxjyiz_n/repo/tests/test_properties.py", line 27, in test_dispatch_invariants_randomised
+    self.assertEqual(out["ghost_offers"], 0)
+AssertionError: 2 != 0
 
-FAILED (failures=20)
+======================================================================
+FAIL: test_fare_invariants_randomised (tests.test_properties.PropertyTests.test_fare_invariants_randomised)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/harbor16986-pxjyiz_n/repo/tests/test_properties.py", line 76, in test_fare_invariants_randomised
+    self.assertEqual(out["fare_mismatches"], 0)
+AssertionError: 4 != 0
+
+======================================================================
+FAIL: test_ledger_invariants_randomised (tests.test_properties.PropertyTests.test_ledger_invariants_randomised)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/harbor16986-pxjyiz_n/repo/tests/test_properties.py", line 99, in test_ledger_invariants_randomised
+    self.assertEqual(out["ledger_after"], original)
+AssertionError: Lists differ: [{'tr[44 chars]ts': -4515}, {'trip_id': 't1', 'driver_id': 'd[1169 chars]613}] != [{'tr[44 chars]ts': 699}, {'trip_id': 't1', 'driver_id': 'd2'[1165 chars]613}]
+
+First differing element 0:
+{'trip_id': 't0', 'driver_id': 'd4', 'amount_cents': -4515}
+{'trip_id': 't0', 'driver_id': 'd4', 'amount_cents': 699}
+
+Diff is 2016 characters long. Set self.maxDiff to None to see it.
+
+======================================================================
+FAIL: test_telemetry_invariants_randomised (tests.test_properties.PropertyTests.test_telemetry_invariants_randomised)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/harbor16986-pxjyiz_n/repo/tests/test_properties.py", line 60, in test_telemetry_invariants_randomised
+    self.assertEqual(out["processed"], valid)
+AssertionError: 2 != 9
+
+----------------------------------------------------------------------
+Ran 47 tests in 0.572s
+
+FAILED (failures=26)
