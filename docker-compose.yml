@@ -1,0 +1,48 @@
+# Offline two-container replay with clean teardown:
+#   docker compose build
+#   docker compose run --rm app
+#   docker compose down -v --remove-orphans
+services:
+  app:
+    build:
+      context: .
+      target: runtime
+    image: harbor-ride-dispatch-recover-16986:1.0.0
+    volumes:
+      - ./environment:/app/environment:ro
+    depends_on:
+      db:
+        condition: service_healthy
+    cpus: 1.0
+    mem_limit: 768m
+    network_mode: none
+  db:
+    image: postgres:16.4-alpine3.20
+    environment:
+      POSTGRES_DB: dispatch_recovery
+      POSTGRES_USER: operator
+      POSTGRES_PASSWORD: synthetic-local-only
+    volumes:
+      - ./environment/schema.sql:/docker-entrypoint-initdb.d/schema.sql:ro
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U operator -d dispatch_recovery"]
+      interval: 2s
+      timeout: 2s
+      retries: 15
+    cpus: 1.0
+    mem_limit: 768m
+  grader:
+    profiles: ["grade"]
+    build:
+      context: .
+      target: grader
+    image: harbor-ride-dispatch-recover-16986-grader:1.0.0
+    volumes:
+      - ./environment:/app/environment:ro
+      - ./tests:/app/tests:ro
+    cpus: 1.0
+    mem_limit: 768m
+    network_mode: none
+volumes:
+  db-data:

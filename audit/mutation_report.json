@@ -1,0 +1,189 @@
+{
+  "total_mutants": 30,
+  "killed": 30,
+  "survived": [],
+  "kill_rate_percent": 100.0,
+  "duration_seconds": 5.682,
+  "results": [
+    {
+      "mutant": "ttl_value_300",
+      "status": "killed",
+      "exit_code": 1,
+      "seconds": 0.138
+    },
+    {
+      "mutant": "ttl_boundary_ge",
+      "status": "killed",
+      "exit_code": 1,
+      "seconds": 0.137
+    },
+    {
+      "mutant": "offline_check_removed",
+      "status": "killed",
+      "exit_code": 1,
+      "seconds": 0.133
+    },
+    {
+      "mutant": "zone_check_removed",
+      "status": "killed",
+      "exit_code": 1,
+      "seconds": 0.13
+    },
+    {
+      "mutant": "dedup_removed",
+      "status": "killed",
+      "exit_code": 1,
+      "seconds": 0.134
+    },
+    {
+      "mutant": "driver_reuse_allowed",
+      "status": "killed",
+      "exit_code": 1,
+      "seconds": 0.144
+    },
+    {
+      "mutant": "seen_key_not_recorded",
+      "status": "killed",
+      "exit_code": 1,
+      "seconds": 0.077
+    },
+    {
+      "mutant": "finite_check_removed",
+      "status": "killed",
+      "exit_code": 1,
+      "seconds": 0.132
+    },
+    {
+      "mutant": "lat_upper_bound_wide",
+      "status": "killed",
+      "exit_code": 1,
+      "seconds": 0.133
+    },
+    {
+      "mutant": "lon_upper_bound_wide",
+      "status": "killed",
+      "exit_code": 1,
+      "seconds": 0.133
+    },
+    {
+      "mutant": "lat_lower_bound_wide",
+      "status": "killed",
+      "exit_code": 1,
+      "seconds": 0.13
+    },
+    {
+      "mutant": "lon_lower_bound_wide",
+      "status": "killed",
+      "exit_code": 1,
+      "seconds": 0.141
+    },
+    {
+      "mutant": "dlq_append_dropped",
+      "status": "killed",
+      "exit_code": 1,
+      "seconds": 0.13
+    },
+    {
+      "mutant": "processed_not_counted",
+      "status": "killed",
+      "exit_code": 1,
+      "seconds": 0.17
+    },
+    {
+      "mutant": "lag_formula_wrong",
+      "status": "killed",
+      "exit_code": 1,
+      "seconds": 0.132
+    },
+    {
+      "mutant": "number_check_removed",
+      "status": "killed",
+      "exit_code": 1,
+      "seconds": 0.121
+    },
+    {
+      "mutant": "fare_uses_current",
+      "status": "killed",
+      "exit_code": 1,
+      "seconds": 0.129
+    },
+    {
+      "mutant": "fare_expiry_removed",
+      "status": "killed",
+      "exit_code": 1,
+      "seconds": 0.137
+    },
+    {
+      "mutant": "fare_expiry_boundary",
+      "status": "killed",
+      "exit_code": 1,
+      "seconds": 0.137
+    },
+    {
+      "mutant": "fare_rounding_down",
+      "status": "killed",
+      "exit_code": 1,
+      "seconds": 0.141
+    },
+    {
+      "mutant": "fare_unknown_status",
+      "status": "killed",
+      "exit_code": 1,
+      "seconds": 0.131
+    },
+    {
+      "mutant": "fare_expired_status",
+      "status": "killed",
+      "exit_code": 1,
+      "seconds": 0.138
+    },
+    {
+      "mutant": "ledger_delta_sign_flip",
+      "status": "killed",
+      "exit_code": 1,
+      "seconds": 0.142
+    },
+    {
+      "mutant": "ledger_adjustments_skipped",
+      "status": "killed",
+      "exit_code": 1,
+      "seconds": 0.184
+    },
+    {
+      "mutant": "ledger_history_mutated",
+      "status": "killed",
+      "exit_code": 1,
+      "seconds": 0.134
+    },
+    {
+      "mutant": "ledger_drift_off_by_one",
+      "status": "killed",
+      "exit_code": 1,
+      "seconds": 0.133
+    },
+    {
+      "mutant": "adjustment_amount_off_by_one",
+      "status": "killed",
+      "exit_code": 1,
+      "seconds": 0.146
+    },
+    {
+      "mutant": "dispatch_created_status",
+      "status": "killed",
+      "exit_code": 1,
+      "seconds": 0.138
+    },
+    {
+      "mutant": "dispatch_conflict_status",
+      "status": "killed",
+      "exit_code": 1,
+      "seconds": 0.136
+    },
+    {
+      "mutant": "fare_mismatch_counter",
+      "status": "killed",
+      "exit_code": 1,
+      "seconds": 0.148
+    }
+  ]
+}

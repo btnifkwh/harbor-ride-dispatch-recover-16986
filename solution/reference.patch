@@ -1,0 +1,175 @@
+--- a/environment/app/recovery.py
++++ b/environment/app/recovery.py
+@@ -24,74 +24,71 @@
+ 
+ 
+ def dispatch(drivers, requests, now):
+-    """Legacy dispatch path kept as the incident baseline.
+-
+-    Faults: heartbeat age and online status are never checked, and the
+-    dispatch_key is never deduplicated, so parallel retries fan out to
+-    offline drivers and repeat offers for one rider request.
+-    """
++    """Offer each dispatch_key once, only to a fresh online driver."""
+     offers = []
+     statuses = []
++    seen_keys = set()
++    used_drivers = set()
+     ghost_offers = 0
+     by_id = {d["driver_id"]: d for d in drivers}
+     for request in requests:
++        key = request["dispatch_key"]
++        if key in seen_keys:
++            statuses.append(409)
++            continue
++        seen_keys.add(key)
+         chosen = None
+         for driver in sorted(drivers, key=lambda d: d["driver_id"]):
+-            if driver["zone"] == request["zone"]:
+-                chosen = driver
+-                break
+-        if chosen is None and drivers:
+-            chosen = sorted(drivers, key=lambda d: d["driver_id"])[0]
++            if driver["driver_id"] in used_drivers:
++                continue
++            if driver["status"] != "online":
++                continue
++            age = max(0, now - driver["last_heartbeat"])
++            if age > HEARTBEAT_TTL_S:
++                continue
++            if driver["zone"] != request["zone"]:
++                continue
++            chosen = driver
++            break
+         if chosen is None:
+             statuses.append(409)
+             continue
+-        age = now - chosen["last_heartbeat"]
++        used_drivers.add(chosen["driver_id"])
++        age = max(0, now - chosen["last_heartbeat"])
+         if chosen["status"] != "online" or age > HEARTBEAT_TTL_S:
+             ghost_offers += 1
+-        offers.append({"dispatch_key": request["dispatch_key"],
+-                       "driver_id": chosen["driver_id"], "zone": request["zone"]})
++        offers.append({"dispatch_key": key, "driver_id": chosen["driver_id"],
++                       "zone": request["zone"]})
+         statuses.append(201)
+     return {"offers": offers, "statuses": statuses, "ghost_offers": ghost_offers,
+             "drivers_by_id": by_id}
+ 
+ 
+ def drain_telemetry(pings):
+-    """Legacy surge worker drain kept as the incident baseline.
+-
+-    Fault: the first corrupt ping stops the drain. Everything queued
+-    behind a NaN or out of bounds coordinate is stranded, so lag grows
+-    while no dead letter queue ever receives the poison pill.
+-    """
++    """Drain every valid ping, quarantining corrupt ones to the DLQ."""
++    dlq = []
+     processed = 0
+     valid_total = 0
+     for ping in pings:
+         lat = ping.get("lat")
+         lon = ping.get("lon")
+-        ok = (_is_number(lat) and _is_number(lon) and math.isfinite(lat)
+-              and math.isfinite(lon) and -90.0 <= lat <= 90.0
+-              and -180.0 <= lon <= 180.0)
+-        if ok:
+-            valid_total += 1
+-    for ping in pings:
+-        lat = ping.get("lat")
+-        lon = ping.get("lon")
+-        ok = (_is_number(lat) and _is_number(lon) and math.isfinite(lat)
+-              and math.isfinite(lon) and -90.0 <= lat <= 90.0
+-              and -180.0 <= lon <= 180.0)
+-        if not ok:
+-            break
++        if not _is_number(lat) or not _is_number(lon):
++            dlq.append(ping)
++            continue
++        if not math.isfinite(lat) or not math.isfinite(lon):
++            dlq.append(ping)
++            continue
++        if lat < -90.0 or lat > 90.0 or lon < -180.0 or lon > 180.0:
++            dlq.append(ping)
++            continue
++        valid_total += 1
+         processed += 1
+-    return {"processed": processed, "dlq": [], "dlq_count": 0,
+-            "lag": valid_total - processed}
++    lag = valid_total - processed
++    return {"processed": processed, "dlq": dlq, "dlq_count": len(dlq), "lag": lag}
+ 
+ 
+ def confirm_fares(quotes, confirms, now):
+-    """Legacy fare confirmation kept as the incident baseline.
+-
+-    Faults: confirmation reprices at whatever multiplier is current
+-    after a surge rollover instead of the locked quote, and expired
+-    quotes still confirm, so riders are charged a fare never quoted.
+-    """
++    """Confirm at the locked multiplier, rejecting expired quotes."""
+     by_id = {q["quote_id"]: q for q in quotes}
+     results = []
+     mismatches = 0
+@@ -101,11 +98,14 @@
+             results.append({"quote_id": confirm["quote_id"], "status": 404,
+                             "fare_cents": None})
+             continue
+-        multiplier = Decimal(str(quote["current_multiplier"]))
++        if now > quote["expires_at"]:
++            results.append({"quote_id": quote["quote_id"], "status": 409,
++                            "fare_cents": None})
++            continue
++        multiplier = Decimal(str(quote["locked_multiplier"]))
+         fare = int((Decimal(quote["base_cents"]) * multiplier).quantize(
+             Decimal("1"), rounding=ROUND_HALF_UP))
+-        locked = Decimal(str(quote["locked_multiplier"]))
+-        expected = int((Decimal(quote["base_cents"]) * locked).quantize(
++        expected = int((Decimal(quote["base_cents"]) * multiplier).quantize(
+             Decimal("1"), rounding=ROUND_HALF_UP))
+         if fare != expected:
+             mismatches += 1
+@@ -115,28 +115,29 @@
+ 
+ 
+ def reconcile_ledger(ledger, payouts):
+-    """Legacy reconciliation kept as the incident baseline.
++    """Restore payout parity with append-only adjustment rows.
+ 
+-    Fault: drift is hidden by rewriting historical trip rows in place.
+-    Totals look balanced afterwards, but the ledger hash changes and
+-    the audit trail for what each trip originally earned is destroyed.
++    The trip ledger is evidence, not a scratchpad: it is copied, never
++    edited, and every cent of failover drift is closed by a new
++    adjustment row so finance can replay the recovery.
+     """
+     hash_before = _ledger_hash(ledger)
+-    ledger_after = copy.deepcopy(ledger)
+     expected = {}
+     for row in ledger:
+         expected[row["driver_id"]] = expected.get(row["driver_id"], 0) + row["amount_cents"]
+     paid = {}
+     for row in payouts:
+         paid[row["driver_id"]] = paid.get(row["driver_id"], 0) + row["paid_cents"]
++    adjustments = []
+     for driver_id in sorted(set(expected) | set(paid)):
+-        delta = paid.get(driver_id, 0) - expected.get(driver_id, 0)
+-        for row in ledger_after:
+-            if row["driver_id"] == driver_id and delta != 0:
+-                row["amount_cents"] += delta
+-                break
+-    drift = sum(expected.values()) - sum(paid.values())
+-    return {"adjustments": [], "drift_cents": drift,
++        delta = expected.get(driver_id, 0) - paid.get(driver_id, 0)
++        if delta != 0:
++            adjustments.append({"driver_id": driver_id, "amount_cents": delta,
++                                "reason": "failover_reconcile"})
++    ledger_after = copy.deepcopy(ledger)
++    adjusted_total = sum(paid.values()) + sum(a["amount_cents"] for a in adjustments)
++    drift = sum(expected.values()) - adjusted_total
++    return {"adjustments": adjustments, "drift_cents": drift,
+             "ledger_after": ledger_after, "ledger_hash_before": hash_before,
+             "ledger_hash_after": _ledger_hash(ledger_after)}
+ 

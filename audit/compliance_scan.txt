@@ -1,0 +1,4 @@
+third_party_imports=0
+copyleft_dependency_hits=0
+secret_pattern_hits=0
+real_pii_or_credentials=none_by_construction_synthetic_seed_416986

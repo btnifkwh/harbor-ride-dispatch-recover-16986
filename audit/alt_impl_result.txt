@@ -1,0 +1,43 @@
+alt_impl_passes exit=0 expected=pass seconds=0.156
+test_ledger_evidence_survives_reconciliation (tests.test_anti_cheat.AntiCheatTests.test_ledger_evidence_survives_reconciliation) ... ok
+test_no_grader_awareness_in_core (tests.test_anti_cheat.AntiCheatTests.test_no_grader_awareness_in_core) ... ok
+test_no_hardcoded_incident_answers_in_core (tests.test_anti_cheat.AntiCheatTests.test_no_hardcoded_incident_answers_in_core) ... ok
+test_no_network_or_process_escape_in_core (tests.test_anti_cheat.AntiCheatTests.test_no_network_or_process_escape_in_core) ... ok
+test_recovery_generalises_beyond_seed (tests.test_anti_cheat.AntiCheatTests.test_recovery_generalises_beyond_seed) ... ok
+test_distinct_keys_get_distinct_drivers (tests.test_outputs.DispatchTests.test_distinct_keys_get_distinct_drivers) ... ok
+test_driver_not_reused_when_pool_exhausted (tests.test_outputs.DispatchTests.test_driver_not_reused_when_pool_exhausted) ... ok
+test_duplicate_key_after_conflict_stays_conflict (tests.test_outputs.DispatchTests.test_duplicate_key_after_conflict_stays_conflict) ... ok
+test_future_heartbeat_counts_as_fresh (tests.test_outputs.DispatchTests.test_future_heartbeat_counts_as_fresh) ... ok
+test_heartbeat_exactly_at_ttl_still_fresh (tests.test_outputs.DispatchTests.test_heartbeat_exactly_at_ttl_still_fresh) ... ok
+test_no_eligible_driver_is_conflict_not_ghost (tests.test_outputs.DispatchTests.test_no_eligible_driver_is_conflict_not_ghost) ... ok
+test_offline_driver_never_offered (tests.test_outputs.DispatchTests.test_offline_driver_never_offered) ... ok
+test_parallel_retry_storm_offers_once (tests.test_outputs.DispatchTests.test_parallel_retry_storm_offers_once) ... ok
+test_stale_heartbeat_is_ghost_and_excluded (tests.test_outputs.DispatchTests.test_stale_heartbeat_is_ghost_and_excluded) ... ok
+test_ttl_is_thirty_seconds_absolute (tests.test_outputs.DispatchTests.test_ttl_is_thirty_seconds_absolute) ... ok
+test_zone_must_match (tests.test_outputs.DispatchTests.test_zone_must_match) ... ok
+test_confirm_uses_locked_not_current_multiplier (tests.test_outputs.FareTests.test_confirm_uses_locked_not_current_multiplier) ... ok
+test_expired_quote_rejected (tests.test_outputs.FareTests.test_expired_quote_rejected) ... ok
+test_fractional_multiplier_exact_cents (tests.test_outputs.FareTests.test_fractional_multiplier_exact_cents) ... ok
+test_half_cent_rounds_up (tests.test_outputs.FareTests.test_half_cent_rounds_up) ... ok
+test_quote_at_expiry_instant_still_valid (tests.test_outputs.FareTests.test_quote_at_expiry_instant_still_valid) ... ok
+test_rollover_downward_still_locked (tests.test_outputs.FareTests.test_rollover_downward_still_locked) ... ok
+test_unknown_quote_is_404 (tests.test_outputs.FareTests.test_unknown_quote_is_404) ... ok
+test_dataset_shape_matches_incident_brief (tests.test_outputs.IncidentIntegrationTests.test_dataset_shape_matches_incident_brief) ... ok
+test_recovery_is_deterministic (tests.test_outputs.IncidentIntegrationTests.test_recovery_is_deterministic) ... ok
+test_seeded_incident_recovers_to_all_slos (tests.test_outputs.IncidentIntegrationTests.test_seeded_incident_recovers_to_all_slos) ... ok
+test_balanced_books_need_no_adjustments (tests.test_outputs.LedgerTests.test_balanced_books_need_no_adjustments) ... ok
+test_empty_ledger_and_payouts (tests.test_outputs.LedgerTests.test_empty_ledger_and_payouts) ... ok
+test_input_ledger_never_mutated (tests.test_outputs.LedgerTests.test_input_ledger_never_mutated) ... ok
+test_overpayment_clawed_back_by_negative_adjustment (tests.test_outputs.LedgerTests.test_overpayment_clawed_back_by_negative_adjustment) ... ok
+test_underpayment_closed_by_append_only_adjustment (tests.test_outputs.LedgerTests.test_underpayment_closed_by_append_only_adjustment) ... ok
+test_unpaid_driver_and_ghost_payout_both_adjusted (tests.test_outputs.LedgerTests.test_unpaid_driver_and_ghost_payout_both_adjusted) ... ok
+test_all_poison_still_lag_zero (tests.test_outputs.TelemetryTests.test_all_poison_still_lag_zero) ... ok
+test_coordinate_boundaries_are_valid (tests.test_outputs.TelemetryTests.test_coordinate_boundaries_are_valid) ... ok
+test_empty_queue_lag_zero (tests.test_outputs.TelemetryTests.test_empty_queue_lag_zero) ... ok
+test_every_corrupt_shape_lands_in_dlq (tests.test_outputs.TelemetryTests.test_every_corrupt_shape_lands_in_dlq) ... ok
+test_poison_pill_quarantined_and_drain_continues (tests.test_outputs.TelemetryTests.test_poison_pill_quarantined_and_drain_continues) ... ok
+
+----------------------------------------------------------------------
+Ran 37 tests in 0.059s
+
+OK

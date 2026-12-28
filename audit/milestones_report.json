@@ -1,0 +1,71 @@
+{
+  "dag_acyclic": true,
+  "nodes": [
+    "m1",
+    "m2",
+    "m3",
+    "m4"
+  ],
+  "checkpoints": [
+    {
+      "id": "m1",
+      "sha256": "73d57ea5bbd0e89736baa47b9f6159016139943cf93cdb0135106368c51155ec",
+      "sha_matches_state": true,
+      "metrics": {
+        "ghost_offers": 22,
+        "lag": 3160,
+        "dlq_count": 0,
+        "fare_mismatches": 40,
+        "drift_cents": -3475,
+        "ledger_unchanged": false
+      }
+    },
+    {
+      "id": "m2",
+      "sha256": "f8bf3a3a00fdda55510a4da86e571a3b6def8214862e580a9bdedf4155f07345",
+      "sha_matches_state": true,
+      "metrics": {
+        "ghost_offers": 0,
+        "lag": 3160,
+        "dlq_count": 0,
+        "fare_mismatches": 40,
+        "drift_cents": -3475,
+        "ledger_unchanged": false
+      }
+    },
+    {
+      "id": "m3",
+      "sha256": "4f9eb064215dac5e9639a3ad1cf4ad5479d214b970010154ddf9ea8f1d388058",
+      "sha_matches_state": true,
+      "metrics": {
+        "ghost_offers": 0,
+        "lag": 0,
+        "dlq_count": 38,
+        "fare_mismatches": 40,
+        "drift_cents": -3475,
+        "ledger_unchanged": false
+      }
+    },
+    {
+      "id": "m4",
+      "sha256": "1ca3a61959e34c9bfa737c8964fea79976a8c7e6331f6ee280b58adab3cab06d",
+      "sha_matches_state": true,
+      "metrics": {
+        "ghost_offers": 0,
+        "lag": 0,
+        "dlq_count": 38,
+        "fare_mismatches": 0,
+        "drift_cents": 0,
+        "ledger_unchanged": true
+      }
+    }
+  ],
+  "expectations": {
+    "m1_all_faults_present": true,
+    "m2_ghost_fixed_only": true,
+    "m3_telemetry_fixed": true,
+    "m4_all_slos": true
+  },
+  "trace_rows": 8,
+  "trace_fields_ok": true
+}

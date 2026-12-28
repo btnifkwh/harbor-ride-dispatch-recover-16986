@@ -1,0 +1,19 @@
+{
+  "milestone": "m4",
+  "title": "Fare locks and append-only reconciliation close the incident",
+  "recovery_sha256": "1ca3a61959e34c9bfa737c8964fea79976a8c7e6331f6ee280b58adab3cab06d",
+  "metrics": {
+    "ghost_offers": 0,
+    "offers": 25,
+    "dispatch_201": 25,
+    "dispatch_409": 15,
+    "processed_pings": 3200,
+    "dlq_count": 38,
+    "lag": 0,
+    "fare_mismatches": 0,
+    "fare_409": 5,
+    "drift_cents": 0,
+    "adjustments": 20,
+    "ledger_unchanged": true
+  }
+}

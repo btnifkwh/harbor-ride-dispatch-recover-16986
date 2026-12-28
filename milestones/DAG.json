@@ -1,0 +1,38 @@
+{
+  "nodes": [
+    {
+      "id": "m1",
+      "title": "Broken baseline reproduces all four faults",
+      "checkpoint": "checkpoints/m1"
+    },
+    {
+      "id": "m2",
+      "title": "Ghost expiry and dispatch idempotency recovered",
+      "checkpoint": "checkpoints/m2"
+    },
+    {
+      "id": "m3",
+      "title": "GPS poison pill DLQ drains to lag zero",
+      "checkpoint": "checkpoints/m3"
+    },
+    {
+      "id": "m4",
+      "title": "Fare locks and append-only reconciliation close the incident",
+      "checkpoint": "checkpoints/m4"
+    }
+  ],
+  "edges": [
+    {
+      "from": "m1",
+      "to": "m2"
+    },
+    {
+      "from": "m2",
+      "to": "m3"
+    },
+    {
+      "from": "m3",
+      "to": "m4"
+    }
+  ]
+}

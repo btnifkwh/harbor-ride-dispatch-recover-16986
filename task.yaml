@@ -1,0 +1,45 @@
+name: harbor-ride-dispatch-recover-16986
+version: 1.0.0
+category: B4
+difficulty: expert
+domain: maps-and-mobility
+task_type: fault-diagnosis-and-recovery
+instruction: instruction.md
+environment:
+  app: environment/app
+  seed: 416986
+  runtime: python-3.12-standard-library-only
+  database_schema: environment/schema.sql
+  container:
+    dockerfile: Dockerfile
+    compose: docker-compose.yml
+    pinned_images:
+      - python:3.12.7-slim-bookworm
+      - postgres:16.4-alpine3.20
+    resource_caps:
+      cpus: 2
+      memory_gb: 1.5
+solution:
+  entrypoint: solution/solve.sh
+  reference_patch: solution/reference.patch
+  alt_impl_patch: solution/alt_impl.patch
+tests:
+  grader: tests/test_outputs.py
+  anti_cheat: tests/test_anti_cheat.py
+  runner: python3 -m unittest discover -s tests -t .
+milestones:
+  dag: milestones/DAG.json
+  trace: milestones/trace.jsonl
+  checkpoints: checkpoints
+audit:
+  verify: audit/verify_all.sh
+  mutation_report: audit/mutation_report.json
+  sha256sums: audit/SHA256SUMS
+acceptance:
+  - harbor_layout_complete_and_reproducible
+  - reference_passes_nop_fails_alt_passes
+  - mutation_tested_grader
+  - milestones_dag_and_checkpoints
+  - isolated_trial_and_anti_cheat_audit
+  - provenance_and_license
+license: MIT

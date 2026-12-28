@@ -1,0 +1,40 @@
+{
+  "runtime_dependencies": [],
+  "base_images": [
+    {
+      "image": "python:3.12.7-slim-bookworm",
+      "license": "PSF-2.0",
+      "spdx": "LicenseRef-Python-3.12"
+    },
+    {
+      "image": "postgres:16.4-alpine3.20",
+      "license": "PostgreSQL",
+      "spdx": "PostgreSQL"
+    }
+  ],
+  "project_license": "MIT",
+  "imports_found": [
+    "ast",
+    "copy",
+    "datetime",
+    "decimal",
+    "environment",
+    "hashlib",
+    "importlib",
+    "json",
+    "math",
+    "pathlib",
+    "random",
+    "re",
+    "run_case",
+    "shutil",
+    "subprocess",
+    "sys",
+    "tempfile",
+    "time",
+    "unittest"
+  ],
+  "third_party_imports": [],
+  "copyleft_dependency_hits": [],
+  "secret_pattern_hits": []
+}
