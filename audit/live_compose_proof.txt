@@ -1,0 +1,72 @@
+# Live Docker Verification Proof (#16986 V3.0.0)
+
+- Static AST Reachability: {'pkg': 'app', 'entries': ['cli', 'config', 'server'], 'total_modules': 20, 'reachable_count': 20, 'orphans': []}
+- Exact Duplicate Code/SQL Files: 0
+- Compose Services: ['db', 'cache', 'api', 'solve', 'verify'] (valid=True, drivers_match=True)
+- Patch Divergence (`reference.patch` vs `alt_impl.patch`): SequenceMatcher = 0.184
+- Solve Container Isolation: True
+
+## NOP (Untouched Starter)
+- runner: live_docker_compose
+- verify_rc: 1
+- tail:
+ispatch.py: OK
+instruction.md: OK
+milestones/DAG.json: OK
+milestones/README.md: OK
+requirements.lock: OK
+solution/alt_impl.patch: OK
+solution/apply_patch.py: OK
+solution/reference.patch: OK
+solution/solve.sh: OK
+spdx_inventory.json: OK
+task.yaml: OK
+tests/__init__.py: OK
+tests/test_anti_cheat.py: OK
+tests/test_api.py: OK
+tests/test_infrastructure.py: OK
+tests/test_live_integration.py: OK
+tests/test_outputs.py: OK
+tests/test_properties.py: OK
+sha256sum: WARNING: 2 computed checksums did NOT match
+
+## Oracle Reference Solution
+- runner: live_docker_compose
+- verify_rc: 0
+- live_pg_proof:
+9
+34
+- live_redis_proof:
+4
+total_commands_processed:1285
+keyspace_hits:108
+keyspace_misses:0
+- tail:
+live16986oracle-db-1 Healthy 
+ Image v3live16986oracle-verify Building 
+ Image v3live16986oracle-verify Built 
+ Container v3live16986oracle-api-1 Waiting 
+ Container v3live16986oracle-db-1 Waiting 
+ Container v3live16986oracle-cache-1 Waiting 
+ Container v3live16986oracle-db-1 Healthy 
+ Container v3live16986oracle-api-1 Healthy 
+ Container v3live16986oracle-cache-1 Healthy 
+ Container v3live16986oracle-verify-run-7d23b92d6dcc Creating 
+ Container v3live16986oracle-verify-run-7d23b92d6dcc Created
+
+## Alternative Independent Solution
+- runner: live_docker_compose
+- verify_rc: 0
+- tail:
+lt-cache-1 Healthy 
+ Container v3live16986alt-db-1 Healthy 
+ Image v3live16986alt-verify Building 
+ Image v3live16986alt-verify Built 
+ Container v3live16986alt-cache-1 Waiting 
+ Container v3live16986alt-api-1 Waiting 
+ Container v3live16986alt-db-1 Waiting 
+ Container v3live16986alt-cache-1 Healthy 
+ Container v3live16986alt-db-1 Healthy 
+ Container v3live16986alt-api-1 Healthy 
+ Container v3live16986alt-verify-run-4a5f0db0c206 Creating 
+ Container v3live16986alt-verify-run-4a5f0db0c206 Created

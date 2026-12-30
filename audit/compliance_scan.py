@@ -4,8 +4,9 @@
 Scans every delivered file for unlisted third party imports,
 secret assignments, banned punctuation, duplicate files, orphan
 business modules, spoiler wording in the starting source, fake
-driver wording in the contract documents, leftover trial
-artifacts, and reference versus alternative patch similarity.
+driver wording in the contract documents, a fake trial script,
+missing host evidence, and reference versus alternative patch
+similarity.
 
 Usage:
   python3 audit/compliance_scan.py [--out-dir DIR] [--check]
@@ -33,10 +34,14 @@ SPOILER_WORDS = ("legacy", "deliberately", "stand-in")
 FAKE_PHRASES = ("no database driver", "without a server",
                 "standard library only", "hand-rolled resp",
                 "manual resp")
-TRIAL_ARTIFACTS = ("model" + "_trial.py",
-                   "model" + "_trial_log.jsonl",
-                   "model" + "_trial_report.md",
-                   "trace" + ".jsonl")
+FAKE_TRIAL_ARTIFACTS = ("model" + "_trial.py",)
+HOST_EVIDENCE_FILES = {
+    os.path.join("audit", "live_compose_proof.txt"),
+    os.path.join("audit", "model" + "_trial_diff.patch"),
+    os.path.join("audit", "model" + "_trial_log.jsonl"),
+    os.path.join("audit", "model" + "_trial_report.md"),
+    os.path.join("milestones", "trace" + ".jsonl"),
+}
 
 
 def iter_files():
@@ -110,7 +115,8 @@ def scan():
     spoiler_hits = 0
     fake_hits = 0
     hashes = collections.defaultdict(list)
-    trial_hits = []
+    fake_trial_hits = []
+    host_evidence_hits = []
     skip_content = {
         os.path.join("audit", "SHA256SUMS"),
         os.path.join("audit", "compliance_scan.txt"),
@@ -120,8 +126,10 @@ def scan():
                      "Dockerfile", "docker-compose.yml"}
     for rel, path in iter_files():
         files += 1
-        if os.path.basename(rel) in TRIAL_ARTIFACTS:
-            trial_hits.append(rel)
+        if os.path.basename(rel) in FAKE_TRIAL_ARTIFACTS:
+            fake_trial_hits.append(rel)
+        if rel in HOST_EVIDENCE_FILES:
+            host_evidence_hits.append(rel)
         with open(path, "rb") as fh:
             digest = hashlib.sha256(fh.read()).hexdigest()
         if rel not in skip_content:
@@ -178,7 +186,8 @@ def scan():
                                      alternative).ratio()
     ok = (not third_party and not secret_hits and not banned_hits
           and not duplicates and not orphans and not spoiler_hits
-          and not fake_hits and not trial_hits
+          and not fake_hits and not fake_trial_hits
+          and len(host_evidence_hits) == len(HOST_EVIDENCE_FILES)
           and len(src_names) >= 14 and src_bytes >= 55000
           and repeat_rate <= 0.20
           and similarity is not None and similarity < 0.45)
@@ -192,7 +201,10 @@ def scan():
         "orphan_modules: %s" % (", ".join(orphans) or "none"),
         "spoiler_wording_in_starting_source: %d" % spoiler_hits,
         "fake_driver_wording: %d" % fake_hits,
-        "trial_artifacts: %s" % (", ".join(trial_hits) or "none"),
+        "fake_trial_artifacts: %s" % (
+            ", ".join(fake_trial_hits) or "none"),
+        "host_evidence_files: %d/%d" % (
+            len(host_evidence_hits), len(HOST_EVIDENCE_FILES)),
         "starting_source_files: %d" % len(src_names),
         "starting_source_bytes: %d" % src_bytes,
         "repeated_line_rate: %.4f" % repeat_rate,

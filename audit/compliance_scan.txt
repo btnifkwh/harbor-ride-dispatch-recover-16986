@@ -1,4 +1,4 @@
-files_scanned: 78
+files_scanned: 83
 python_imports: app, argparse, ast, collections, concurrent, copy, decimal, difflib, environment, hashlib, http, importlib, json, math, os, pg8000, random, re, redis, shutil, stat, subprocess, sys, tempfile, threading, time, unittest, urllib
 third_party_imports: none
 secret_assignments_found: 0
@@ -7,7 +7,8 @@ duplicate_files: none
 orphan_modules: none
 spoiler_wording_in_starting_source: 0
 fake_driver_wording: 0
-trial_artifacts: none
+fake_trial_artifacts: none
+host_evidence_files: 5/5
 starting_source_files: 22
 starting_source_bytes: 68374
 repeated_line_rate: 0.1110
