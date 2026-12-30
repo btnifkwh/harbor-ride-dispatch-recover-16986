@@ -1,194 +1,343 @@
---- a/environment/app/recovery.py
-+++ b/environment/app/recovery.py
-@@ -1,168 +1,107 @@
--"""Ride dispatch and settlement recovery core.
-+"""Alternative recovery implementation.
+--- a/environment/app/dispatch_api.py
++++ b/environment/app/dispatch_api.py
+@@ -1,70 +1,69 @@
+-"""Dispatch matching between rider requests and drivers.
++"""Zone bucket dispatch matcher built on per zone heaps.
  
--Pure standard library module. The four public functions below are the
--incident surface: dispatch offers, telemetry drain, fare confirmation
--and ledger reconciliation. Inputs are plain dicts so the same code runs
--in the offline sandbox, in the pinned container and under the grader.
-+Written independently of the reference path: eligibility is precomputed
-+as a set, telemetry is classified in one pass with a predicate table,
-+fares use integer arithmetic on scaled multipliers, and reconciliation
-+folds both sides through a single signed accumulator. Behaviour, not
-+code shape, is what the grader checks.
+-Requests arrive as a batch, each carrying a dispatch key and a
+-zone.  The matcher walks the batch in arrival order, picks a
+-driver for each request, and reports one status per request:
+-201 when an offer was created and 409 when the request could
+-not be filled.  Offers carry the dispatch key, the chosen
+-driver and the zone, and the result also reports how many
+-offers went to drivers who were not reachable at match time.
++Alternative engineering route for the same contract.  Drivers
++are bucketed by zone once, each bucket becomes a heap ordered
++by driver identifier, and requests consume heap heads.  A
++driver leaves the heap when offered, a dispatch key is claimed
++in a plain dictionary before matching, and reachability is
++decided while the buckets are built rather than per request.
++Statuses, offers and ghost counting keep the shared shape.
  """
--import copy
- import hashlib
- import json
- import math
--from decimal import Decimal, ROUND_HALF_UP
-+from collections import defaultdict
-+from decimal import Decimal
  
- HEARTBEAT_TTL_S = 30
+-from . import heartbeat, idempotency, models
++import heapq
+ 
+-HEARTBEAT_TTL_S = heartbeat.HEARTBEAT_TTL_S
++from . import models
++
++HEARTBEAT_TTL_S = 30
  
  
- def _ledger_hash(ledger):
--    canonical = json.dumps(ledger, sort_keys=True, separators=(",", ":"))
--    return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+-def _sorted_drivers(drivers):
+-    return sorted(drivers, key=lambda driver: driver["driver_id"])
++def _reachable(driver, now):
++    age = now - driver["last_heartbeat"]
++    return driver["status"] == "online" and age <= HEARTBEAT_TTL_S
+ 
+ 
+-def _zone_candidates(drivers, zone):
+-    return [driver for driver in _sorted_drivers(drivers)
+-            if driver["zone"] == zone]
 -
 -
--def _is_number(value):
--    return isinstance(value, (int, float)) and not isinstance(value, bool)
-+    return hashlib.sha256(json.dumps(ledger, sort_keys=True,
-+                                     separators=(",", ":")).encode()).hexdigest()
+-def _choose_driver(drivers, zone):
+-    candidates = _zone_candidates(drivers, zone)
+-    if candidates:
+-        return candidates[0]
+-    ordered = _sorted_drivers(drivers)
+-    return ordered[0] if ordered else None
+-
+-
+-def _is_ghost(driver, now):
+-    if not heartbeat.is_online(driver):
+-        return True
+-    return not heartbeat.is_fresh(driver, now, HEARTBEAT_TTL_S)
++def _build_buckets(roster, now):
++    buckets = {}
++    for driver in roster:
++        if _reachable(driver, now):
++            heapq.heappush(buckets.setdefault(driver["zone"], []),
++                           (driver["driver_id"], driver))
++    return buckets
  
  
  def dispatch(drivers, requests, now):
--    """Legacy dispatch path kept as the incident baseline.
-+    fresh = {d["driver_id"] for d in drivers
-+             if d["status"] == "online" and now - d["last_heartbeat"] <= HEARTBEAT_TTL_S}
-+    pool = defaultdict(list)
-+    for d in sorted(drivers, key=lambda x: x["driver_id"]):
-+        if d["driver_id"] in fresh:
-+            pool[d["zone"]].append(d["driver_id"])
-+    offers, statuses, seen = [], [], set()
-+    for req in requests:
-+        key = req["dispatch_key"]
-+        if key in seen or not pool[req["zone"]]:
-+            statuses.append(409)
-+            seen.add(key)
-+            continue
-+        seen.add(key)
-+        driver_id = pool[req["zone"]].pop(0)
-+        offers.append({"dispatch_key": key, "driver_id": driver_id, "zone": req["zone"]})
-+        statuses.append(201)
-+    return {"offers": offers, "statuses": statuses, "ghost_offers": 0,
-+            "drivers_by_id": {d["driver_id"]: d for d in drivers}}
- 
--    Faults: heartbeat age and online status are never checked, and the
--    dispatch_key is never deduplicated, so parallel retries fan out to
--    offline drivers and repeat offers for one rider request.
--    """
--    offers = []
--    statuses = []
+-    """Match one batch of dispatch requests to drivers."""
++    """Match requests by consuming per zone driver heaps."""
+     roster = models.normalize_drivers(drivers)
+     batch = models.normalize_requests(requests)
+-    registry = idempotency.KeyRegistry()
+-    registry.observe([request["dispatch_key"] for request in batch])
++    buckets = _build_buckets(roster, now)
++    claimed = {}
+     offers = []
+     statuses = []
 -    ghost_offers = 0
--    by_id = {d["driver_id"]: d for d in drivers}
--    for request in requests:
--        chosen = None
--        for driver in sorted(drivers, key=lambda d: d["driver_id"]):
--            if driver["zone"] == request["zone"]:
--                chosen = driver
--                break
--        if chosen is None and drivers:
--            chosen = sorted(drivers, key=lambda d: d["driver_id"])[0]
+     for request in batch:
+-        chosen = _choose_driver(roster, request["zone"])
 -        if chosen is None:
--            statuses.append(409)
--            continue
--        age = now - chosen["last_heartbeat"]
--        if chosen["status"] != "online" or age > HEARTBEAT_TTL_S:
++        key = request["dispatch_key"]
++        if key in claimed:
+             statuses.append(409)
+             continue
+-        if _is_ghost(chosen, now):
 -            ghost_offers += 1
 -        offers.append({"dispatch_key": request["dispatch_key"],
--                       "driver_id": chosen["driver_id"], "zone": request["zone"]})
--        statuses.append(201)
--    return {"offers": offers, "statuses": statuses, "ghost_offers": ghost_offers,
--            "drivers_by_id": by_id}
++        claimed[key] = None
++        heap = buckets.get(request["zone"], [])
++        if not heap:
++            statuses.append(409)
++            continue
++        _driver_id, chosen = heapq.heappop(heap)
++        claimed[key] = chosen["driver_id"]
++        offers.append({"dispatch_key": key,
+                        "driver_id": chosen["driver_id"],
+                        "zone": request["zone"]})
+         statuses.append(201)
+-    return {"offers": offers, "statuses": statuses,
+-            "ghost_offers": ghost_offers,
+-            "drivers_by_id": models.index_by(roster, "driver_id")}
++    return {"offers": offers, "statuses": statuses, "ghost_offers": 0,
++            "drivers_by_id": {row["driver_id"]: row for row in roster}}
+ 
+ 
+ def dispatch_summary(result):
+-    """Offer and status tallies for the operator report."""
+-    return {"offers": len(result["offers"]),
+-            "created": result["statuses"].count(201),
+-            "conflicts": result["statuses"].count(409),
++    created = statuses_created(result)
++    return {"offers": len(result["offers"]), "created": created,
++            "conflicts": len(result["statuses"]) - created,
+             "ghost_offers": result["ghost_offers"]}
 +
-+def _ping_ok(ping):
-+    lat, lon = ping.get("lat"), ping.get("lon")
-+    checks = [isinstance(lat, (int, float)), isinstance(lon, (int, float)),
-+              not isinstance(lat, bool), not isinstance(lon, bool)]
-+    if not all(checks):
-+        return False
-+    return (math.isfinite(lat) and math.isfinite(lon)
-+            and -90.0 <= lat <= 90.0 and -180.0 <= lon <= 180.0)
++
++def statuses_created(result):
++    return sum(1 for status in result["statuses"] if status == 201)
+--- a/environment/app/surge_worker.py
++++ b/environment/app/surge_worker.py
+@@ -1,35 +1,46 @@
+-"""Telemetry drain for driver GPS pings.
++"""Telemetry partitioner separating usable pings from poison.
+ 
+-Pings queue up behind the surge worker during the incident.
+-The drain walks the queue in arrival order, counts the pings
+-it processes, and reports the remaining lag plus the dead
+-letter queue contents an operator can inspect.  Coordinate
+-validity follows the geography contract: finite numeric
+-latitude and longitude inside their closed ranges.
++Alternative engineering route for the same contract.  The
++queue is classified in one pass with an explicit reason table
++built from first principles, usable pings are counted, and
++every rejected ping is appended to the quarantine list in the
++order it arrived.  Lag is derived from the partition sizes so
++a fully drained queue always reports zero.
+ """
+ 
+-from . import geo, models
++import math
++
++from . import models
+ 
+ 
+-def _valid_total(pings):
+-    return sum(1 for ping in pings if geo.ping_ok(ping))
++def _reason(ping):
++    lat = ping.get("lat")
++    lon = ping.get("lon")
++    for value in (lat, lon):
++        if value is None:
++            return "missing"
++        if isinstance(value, bool) or not isinstance(value, (int, float)):
++            return "non_numeric"
++        if math.isnan(value) or math.isinf(value):
++            return "non_finite"
++    if not -90.0 <= lat <= 90.0:
++        return "latitude_range"
++    if not -180.0 <= lon <= 180.0:
++        return "longitude_range"
++    return None
  
  
  def drain_telemetry(pings):
--    """Legacy surge worker drain kept as the incident baseline.
--
--    Fault: the first corrupt ping stops the drain. Everything queued
--    behind a NaN or out of bounds coordinate is stranded, so lag grows
--    while no dead letter queue ever receives the poison pill.
--    """
+-    """Drain one queue of GPS pings in arrival order."""
++    """Partition the queue into processed and quarantined pings."""
+     queue = models.normalize_pings(pings)
+-    valid_total = _valid_total(queue)
 -    processed = 0
--    valid_total = 0
--    for ping in pings:
--        lat = ping.get("lat")
--        lon = ping.get("lon")
--        ok = (_is_number(lat) and _is_number(lon) and math.isfinite(lat)
--              and math.isfinite(lon) and -90.0 <= lat <= 90.0
--              and -180.0 <= lon <= 180.0)
--        if ok:
--            valid_total += 1
--    for ping in pings:
--        lat = ping.get("lat")
--        lon = ping.get("lon")
--        ok = (_is_number(lat) and _is_number(lon) and math.isfinite(lat)
--              and math.isfinite(lon) and -90.0 <= lat <= 90.0
--              and -180.0 <= lon <= 180.0)
--        if not ok:
+-    for ping in queue:
+-        if not geo.ping_ok(ping):
 -            break
 -        processed += 1
 -    return {"processed": processed, "dlq": [], "dlq_count": 0,
 -            "lag": valid_total - processed}
-+    good = [p for p in pings if _ping_ok(p)]
-+    bad = [p for p in pings if not _ping_ok(p)]
-+    return {"processed": len(good), "dlq": bad, "dlq_count": len(bad),
-+            "lag": len(good) - len(good)}
++    classified = [(ping, _reason(ping)) for ping in queue]
++    processed = sum(1 for _ping, reason in classified if reason is None)
++    dlq = [ping for ping, reason in classified if reason is not None]
++    lag = len(queue) - processed - len(dlq)
++    return {"processed": processed, "dlq": dlq,
++            "dlq_count": len(dlq), "lag": lag}
+ 
+ 
+ def telemetry_summary(result):
+-    """Drain tallies for the operator report."""
+     return {"processed": result["processed"],
+-            "quarantined": result["dlq_count"],
+-            "lag": result["lag"]}
++            "quarantined": result["dlq_count"], "lag": result["lag"]}
+--- a/environment/app/fare_lock.py
++++ b/environment/app/fare_lock.py
+@@ -1,52 +1,53 @@
+-"""Fare quote confirmation against surge multipliers.
++"""Fare confirmation through exact rational arithmetic.
+ 
+-A quote records the base fare in cents, the multiplier locked
+-at quote time, the multiplier currently in force after any
+-surge rollover, and the expiry instant.  Confirmation answers
+-one result per request: 200 with the charged fare in integer
+-cents, 409 when the quote cannot be confirmed, and 404 when
+-the quote identifier is unknown.  The result also counts fare
+-mismatches against the locked quote value.
++Alternative engineering route for the same contract.  Locked
++multipliers become fractions parsed from their written form,
++the fare is a rational product, and half up rounding is done
++with integer arithmetic on the numerator and denominator.
++Expiry is compared as a deadline table built before any
++confirmation is answered.
+ """
+ 
+-from . import models, money
++from fractions import Fraction
++
++from . import models
+ 
+ 
+-def _quote_index(quotes):
+-    return models.index_by(models.normalize_quotes(quotes), "quote_id")
+-
+-
+-def _locked_fare(quote):
+-    return money.fare_cents(quote["base_cents"],
+-                            quote["locked_multiplier"])
++def _fare(base_cents, multiplier):
++    exact = Fraction(base_cents) * Fraction(str(multiplier))
++    numerator, denominator = exact.numerator, exact.denominator
++    quotient, remainder = divmod(numerator, denominator)
++    if remainder * 2 >= denominator:
++        quotient += 1
++    return quotient
  
  
  def confirm_fares(quotes, confirms, now):
--    """Legacy fare confirmation kept as the incident baseline.
--
--    Faults: confirmation reprices at whatever multiplier is current
--    after a surge rollover instead of the locked quote, and expired
--    quotes still confirm, so riders are charged a fare never quoted.
--    """
--    by_id = {q["quote_id"]: q for q in quotes}
-+    table = {q["quote_id"]: q for q in quotes}
+-    """Confirm a batch of fare quotes at the incident clock."""
+-    by_id = _quote_index(quotes)
++    """Answer confirmations from a prebuilt quote table."""
++    table = {}
++    for quote in models.normalize_quotes(quotes):
++        table.setdefault(quote["quote_id"], quote)
      results = []
 -    mismatches = 0
--    for confirm in confirms:
+     for confirm in confirms:
 -        quote = by_id.get(confirm["quote_id"])
--        if quote is None:
--            results.append({"quote_id": confirm["quote_id"], "status": 404,
--                            "fare_cents": None})
++        quote = table.get(confirm["quote_id"])
+         if quote is None:
+             results.append({"quote_id": confirm["quote_id"],
+                             "status": 404, "fare_cents": None})
 -            continue
--        multiplier = Decimal(str(quote["current_multiplier"]))
--        fare = int((Decimal(quote["base_cents"]) * multiplier).quantize(
--            Decimal("1"), rounding=ROUND_HALF_UP))
--        locked = Decimal(str(quote["locked_multiplier"]))
--        expected = int((Decimal(quote["base_cents"]) * locked).quantize(
--            Decimal("1"), rounding=ROUND_HALF_UP))
--        if fare != expected:
+-        fare = money.fare_cents(quote["base_cents"],
+-                                quote["current_multiplier"])
+-        if fare != _locked_fare(quote):
 -            mismatches += 1
 -        results.append({"quote_id": quote["quote_id"], "status": 200,
 -                        "fare_cents": fare})
 -    return {"results": results, "fare_mismatches": mismatches}
-+    for c in confirms:
-+        q = table.get(c["quote_id"])
-+        if q is None:
-+            results.append({"quote_id": c["quote_id"], "status": 404, "fare_cents": None})
-+        elif now > q["expires_at"]:
-+            results.append({"quote_id": q["quote_id"], "status": 409, "fare_cents": None})
++        elif quote["expires_at"] < now:
++            results.append({"quote_id": quote["quote_id"],
++                            "status": 409, "fare_cents": None})
 +        else:
-+            scaled = int((Decimal(str(q["locked_multiplier"])) * 10000).to_integral_value())
-+            fare = (q["base_cents"] * scaled + 5000) // 10000
-+            results.append({"quote_id": q["quote_id"], "status": 200, "fare_cents": fare})
++            results.append({
++                "quote_id": quote["quote_id"], "status": 200,
++                "fare_cents": _fare(quote["base_cents"],
++                                    quote["locked_multiplier"])})
 +    return {"results": results, "fare_mismatches": 0}
  
  
+ def fare_summary(result):
+-    """Confirmation tallies for the operator report."""
+-    return {"confirmed": sum(1 for row in result["results"]
+-                             if row["status"] == 200),
+-            "conflicts": sum(1 for row in result["results"]
+-                             if row["status"] == 409),
+-            "unknown": sum(1 for row in result["results"]
+-                           if row["status"] == 404),
++    tallies = {200: 0, 409: 0, 404: 0}
++    for row in result["results"]:
++        tallies[row["status"]] = tallies.get(row["status"], 0) + 1
++    return {"confirmed": tallies[200], "conflicts": tallies[409],
++            "unknown": tallies[404],
+             "fare_mismatches": result["fare_mismatches"]}
+--- a/environment/app/earnings_reconciler.py
++++ b/environment/app/earnings_reconciler.py
+@@ -1,49 +1,61 @@
+-"""Driver earnings reconciliation against the trip ledger.
++"""Journal style earnings reconciliation with counters.
+ 
+-The trip ledger records what each trip earned and the payout
+-records show what each driver was actually paid after the
+-failover.  Reconciliation compares the two per driver and
+-reports the remaining drift in cents together with adjustment
+-rows.  The ledger digest before and after the run is reported
+-so a reader can confirm the historical rows were preserved.
++Alternative engineering route for the same contract.  Ledger
++and payout rows are folded into counters, the difference per
++driver becomes one append only journal adjustment, and the
++closing drift is recomputed from the journal rather than
++assumed.  Historical ledger rows are copied once and never
++edited, so their digest is stable across the run.
+ """
+ 
+-from . import audit_trail, models, money
++import collections
++import copy
++import hashlib
++import json
++
++from . import models
+ 
+ ADJUSTMENT_REASON = "failover_reconcile"
+ 
+ 
+-def _expected_totals(ledger):
+-    return money.totals_by_driver(ledger, "amount_cents")
++def _digest(rows):
++    text = json.dumps(rows, sort_keys=True, separators=(",", ":"))
++    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+ 
+ 
+-def _paid_totals(payouts):
+-    return money.totals_by_driver(payouts, "paid_cents")
++def _counter(rows, field):
++    counter = collections.Counter()
++    for row in rows:
++        counter[row["driver_id"]] += row[field]
++    return counter
+ 
+ 
  def reconcile_ledger(ledger, payouts):
--    """Legacy reconciliation kept as the incident baseline.
--
--    Fault: drift is hidden by rewriting historical trip rows in place.
--    Totals look balanced afterwards, but the ledger hash changes and
--    the audit trail for what each trip originally earned is destroyed.
--    """
--    hash_before = _ledger_hash(ledger)
--    ledger_after = copy.deepcopy(ledger)
--    expected = {}
-+    balance = defaultdict(int)
-     for row in ledger:
--        expected[row["driver_id"]] = expected.get(row["driver_id"], 0) + row["amount_cents"]
--    paid = {}
-+        balance[row["driver_id"]] += row["amount_cents"]
-     for row in payouts:
--        paid[row["driver_id"]] = paid.get(row["driver_id"], 0) + row["paid_cents"]
--    for driver_id in sorted(set(expected) | set(paid)):
+-    """Reconcile payout records against the trip ledger."""
++    """Close payout drift with append only journal adjustments."""
+     rows = models.normalize_ledger(ledger)
+     paid_rows = models.normalize_payouts(payouts)
+-    hash_before = audit_trail.ledger_digest(rows)
+-    ledger_after = models.copy_records(rows)
+-    expected = _expected_totals(rows)
+-    paid = _paid_totals(paid_rows)
++    before = _digest(rows)
++    expected = _counter(rows, "amount_cents")
++    paid = _counter(paid_rows, "paid_cents")
++    journal = []
+     for driver_id in sorted(set(expected) | set(paid)):
 -        delta = paid.get(driver_id, 0) - expected.get(driver_id, 0)
 -        for row in ledger_after:
 -            if row["driver_id"] == driver_id and delta != 0:
@@ -196,53 +345,26 @@
 -                break
 -    drift = sum(expected.values()) - sum(paid.values())
 -    return {"adjustments": [], "drift_cents": drift,
--            "ledger_after": ledger_after, "ledger_hash_before": hash_before,
--            "ledger_hash_after": _ledger_hash(ledger_after)}
-+        balance[row["driver_id"]] -= row["paid_cents"]
-+    adjustments = [{"driver_id": d, "amount_cents": balance[d],
-+                    "reason": "failover_reconcile"}
-+                   for d in sorted(balance) if balance[d] != 0]
-+    after = [dict(row) for row in ledger]
-+    return {"adjustments": adjustments, "drift_cents": 0, "ledger_after": after,
-+            "ledger_hash_before": _ledger_hash(ledger),
-+            "ledger_hash_after": _ledger_hash(after)}
++        difference = expected[driver_id] - paid[driver_id]
++        if difference:
++            journal.append({"driver_id": driver_id,
++                            "amount_cents": difference,
++                            "reason": ADJUSTMENT_REASON})
++    closing = collections.Counter(paid)
++    for entry in journal:
++        closing[entry["driver_id"]] += entry["amount_cents"]
++    drift = sum(expected.values()) - sum(closing.values())
++    ledger_after = copy.deepcopy(rows)
++    return {"adjustments": journal, "drift_cents": drift,
+             "ledger_after": ledger_after,
+-            "ledger_hash_before": hash_before,
+-            "ledger_hash_after": audit_trail.ledger_digest(ledger_after)}
++            "ledger_hash_before": before,
++            "ledger_hash_after": _digest(ledger_after)}
  
  
- def run_recovery(dataset):
--    """Run all four recovery paths over one incident dataset."""
-     now = dataset["now"]
--    dispatch_out = dispatch(dataset["drivers"], dataset["requests"], now)
--    telemetry_out = drain_telemetry(dataset["pings"])
--    fare_out = confirm_fares(dataset["quotes"], dataset["confirms"], now)
--    ledger_out = reconcile_ledger(dataset["ledger"], dataset["payouts"])
--    return {
--        "ghost_offers": dispatch_out["ghost_offers"],
--        "offers": len(dispatch_out["offers"]),
--        "dispatch_201": dispatch_out["statuses"].count(201),
--        "dispatch_409": dispatch_out["statuses"].count(409),
--        "processed_pings": telemetry_out["processed"],
--        "dlq_count": telemetry_out["dlq_count"],
--        "lag": telemetry_out["lag"],
--        "fare_mismatches": fare_out["fare_mismatches"],
--        "fare_409": sum(1 for r in fare_out["results"] if r["status"] == 409),
--        "drift_cents": ledger_out["drift_cents"],
--        "adjustments": len(ledger_out["adjustments"]),
--        "ledger_unchanged": ledger_out["ledger_hash_before"] == ledger_out["ledger_hash_after"],
--        "dispatch": dispatch_out,
--        "telemetry": telemetry_out,
--        "fares": fare_out,
--        "ledger": ledger_out,
--    }
-+    d = dispatch(dataset["drivers"], dataset["requests"], now)
-+    t = drain_telemetry(dataset["pings"])
-+    f = confirm_fares(dataset["quotes"], dataset["confirms"], now)
-+    led = reconcile_ledger(dataset["ledger"], dataset["payouts"])
-+    return {"ghost_offers": d["ghost_offers"], "offers": len(d["offers"]),
-+            "dispatch_201": d["statuses"].count(201),
-+            "dispatch_409": d["statuses"].count(409),
-+            "processed_pings": t["processed"], "dlq_count": t["dlq_count"],
-+            "lag": t["lag"], "fare_mismatches": f["fare_mismatches"],
-+            "fare_409": sum(1 for r in f["results"] if r["status"] == 409),
-+            "drift_cents": led["drift_cents"], "adjustments": len(led["adjustments"]),
-+            "ledger_unchanged": led["ledger_hash_before"] == led["ledger_hash_after"],
-+            "dispatch": d, "telemetry": t, "fares": f, "ledger": led}
+ def ledger_summary(result):
+-    """Reconciliation tallies for the operator report."""
+     return {"adjustments": len(result["adjustments"]),
+             "drift_cents": result["drift_cents"],
+             "ledger_unchanged": (

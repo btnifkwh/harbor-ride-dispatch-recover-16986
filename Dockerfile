@@ -1,16 +1,15 @@
-# Pinned runtime. Standard library only, so the build is offline
-# after the base image pull: no package index, no wheelhouse.
-FROM python:3.12.7-slim-bookworm AS runtime
-ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
-WORKDIR /app
-COPY environment ./environment
-RUN useradd --create-home operator && chown -R operator:operator /app
-USER operator
-CMD ["python3", "-m", "environment.app.cli"]
+FROM python:3.12.7-slim-bookworm
 
-# Grader stage is separate so a solve container never carries tests.
-FROM runtime AS grader
-USER root
-COPY tests ./tests
-USER operator
-CMD ["python3", "-m", "unittest", "discover", "-s", "tests", "-t", "."]
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 \
+    PYTHONPATH=/workspace/environment
+WORKDIR /workspace
+
+COPY requirements.lock ./requirements.lock
+RUN pip install --no-cache-dir -r requirements.lock
+
+COPY environment/app ./environment/app
+COPY environment/db/init ./environment/db/init
+COPY environment/fixtures ./environment/fixtures
+COPY instruction.md ./instruction.md
+
+CMD ["python3", "-m", "app", "replay"]

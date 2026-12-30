@@ -1,45 +1,54 @@
 name: harbor-ride-dispatch-recover-16986
-version: 1.0.0
+version: 3.0.0
 category: B4
+domain: maps and mobility
 difficulty: expert
-domain: maps-and-mobility
-task_type: fault-diagnosis-and-recovery
+description: >-
+  Recover a degraded ride dispatch and settlement service so
+  ghost offers, telemetry lag, fare mismatches and payout
+  drift all reach zero, with real Postgres persistence through
+  pg8000, a real Redis summary cache, and an HTTP service
+  delegating to the same recovery stages.
 instruction: instruction.md
 environment:
-  app: environment/app
-  seed: 416986
-  runtime: python-3.12-standard-library-only
-  database_schema: environment/schema.sql
-  container:
-    dockerfile: Dockerfile
-    compose: docker-compose.yml
-    pinned_images:
-      - python:3.12.7-slim-bookworm
-      - postgres:16.4-alpine3.20
-    resource_caps:
-      cpus: 2
-      memory_gb: 1.5
+  workspace: environment
+  entrypoint: environment/app/recovery.py
+  modules: environment/app
+  fixtures: environment/fixtures/incident.json
+  requirements: requirements.lock
+  database:
+    image: postgres:16.4-alpine
+    init: environment/db/init
+  cache:
+    image: redis:7.2-alpine
+  api:
+    command: python3 -m app serve
+    health: /health
 solution:
-  entrypoint: solution/solve.sh
+  solve: solution/solve.sh
   reference_patch: solution/reference.patch
   alt_impl_patch: solution/alt_impl.patch
+  alt_env: ALT=1
 tests:
-  grader: tests/test_outputs.py
+  behavior: tests/test_outputs.py
   anti_cheat: tests/test_anti_cheat.py
-  runner: python3 -m unittest discover -s tests -t .
+  infrastructure: tests/test_infrastructure.py
+  live_integration: tests/test_live_integration.py
+  api: tests/test_api.py
+  properties: tests/test_properties.py
+verification:
+  entrypoint: audit/verify_all.sh
+  manifest: audit/SHA256SUMS
+  live_env: REQUIRE_LIVE_INFRA
 milestones:
   dag: milestones/DAG.json
-  trace: milestones/trace.jsonl
   checkpoints: checkpoints
-audit:
-  verify: audit/verify_all.sh
-  mutation_report: audit/mutation_report.json
-  sha256sums: audit/SHA256SUMS
-acceptance:
-  - harbor_layout_complete_and_reproducible
-  - reference_passes_nop_fails_alt_passes
-  - mutation_tested_grader
-  - milestones_dag_and_checkpoints
-  - isolated_trial_and_anti_cheat_audit
-  - provenance_and_license
+runtime:
+  language: python
+  python_version: "3.12.7"
+  dependencies:
+    - pg8000==1.31.2
+    - redis==5.2.1
+  network: internal
+  timeout_seconds: 900
 license: MIT

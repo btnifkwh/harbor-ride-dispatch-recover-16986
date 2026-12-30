@@ -1,189 +1,204 @@
 {
-  "total_mutants": 30,
-  "killed": 30,
-  "survived": [],
-  "kill_rate_percent": 100.0,
-  "duration_seconds": 5.681,
+  "kill_rate": 1.0,
+  "killed": 39,
+  "mutants_total": 39,
+  "not_applied": [],
   "results": [
     {
-      "mutant": "ttl_value_300",
-      "status": "killed",
-      "exit_code": 1,
-      "seconds": 0.136
+      "module": "heartbeat.py",
+      "mutant": "ttl_29_seconds",
+      "status": "killed"
     },
     {
-      "mutant": "ttl_boundary_ge",
-      "status": "killed",
-      "exit_code": 1,
-      "seconds": 0.145
+      "module": "heartbeat.py",
+      "mutant": "ttl_31_seconds",
+      "status": "killed"
     },
     {
-      "mutant": "offline_check_removed",
-      "status": "killed",
-      "exit_code": 1,
-      "seconds": 0.154
+      "module": "dispatch_api.py",
+      "mutant": "zone_match_ignored",
+      "status": "killed"
     },
     {
-      "mutant": "zone_check_removed",
-      "status": "killed",
-      "exit_code": 1,
-      "seconds": 0.134
+      "module": "dispatch_api.py",
+      "mutant": "online_check_ignored",
+      "status": "killed"
     },
     {
-      "mutant": "dedup_removed",
-      "status": "killed",
-      "exit_code": 1,
-      "seconds": 0.134
+      "module": "dispatch_api.py",
+      "mutant": "freshness_check_ignored",
+      "status": "killed"
     },
     {
+      "module": "dispatch_api.py",
+      "mutant": "dispatch_key_not_claimed",
+      "status": "killed"
+    },
+    {
+      "module": "dispatch_api.py",
       "mutant": "driver_reuse_allowed",
-      "status": "killed",
-      "exit_code": 1,
-      "seconds": 0.141
+      "status": "killed"
     },
     {
-      "mutant": "seen_key_not_recorded",
-      "status": "killed",
-      "exit_code": 1,
-      "seconds": 0.077
+      "module": "dispatch_api.py",
+      "mutant": "offer_status_200",
+      "status": "killed"
     },
     {
-      "mutant": "finite_check_removed",
-      "status": "killed",
-      "exit_code": 1,
-      "seconds": 0.151
+      "module": "geo.py",
+      "mutant": "latitude_cap_89",
+      "status": "killed"
     },
     {
-      "mutant": "lat_upper_bound_wide",
-      "status": "killed",
-      "exit_code": 1,
-      "seconds": 0.159
+      "module": "geo.py",
+      "mutant": "longitude_cap_179",
+      "status": "killed"
     },
     {
-      "mutant": "lon_upper_bound_wide",
-      "status": "killed",
-      "exit_code": 1,
-      "seconds": 0.136
+      "module": "geo.py",
+      "mutant": "boolean_coordinate_accepted",
+      "status": "killed"
     },
     {
-      "mutant": "lat_lower_bound_wide",
-      "status": "killed",
-      "exit_code": 1,
-      "seconds": 0.131
+      "module": "geo.py",
+      "mutant": "non_finite_accepted",
+      "status": "killed"
     },
     {
-      "mutant": "lon_lower_bound_wide",
-      "status": "killed",
-      "exit_code": 1,
-      "seconds": 0.128
+      "module": "surge_worker.py",
+      "mutant": "dlq_not_appended",
+      "status": "killed"
     },
     {
-      "mutant": "dlq_append_dropped",
-      "status": "killed",
-      "exit_code": 1,
-      "seconds": 0.136
-    },
-    {
+      "module": "surge_worker.py",
       "mutant": "processed_not_counted",
-      "status": "killed",
-      "exit_code": 1,
-      "seconds": 0.144
+      "status": "killed"
     },
     {
-      "mutant": "lag_formula_wrong",
-      "status": "killed",
-      "exit_code": 1,
-      "seconds": 0.131
+      "module": "surge_worker.py",
+      "mutant": "lag_reported_one",
+      "status": "killed"
     },
     {
-      "mutant": "number_check_removed",
-      "status": "killed",
-      "exit_code": 1,
-      "seconds": 0.125
+      "module": "fare_lock.py",
+      "mutant": "expiry_boundary_rejected",
+      "status": "killed"
     },
     {
-      "mutant": "fare_uses_current",
-      "status": "killed",
-      "exit_code": 1,
-      "seconds": 0.142
+      "module": "fare_lock.py",
+      "mutant": "expiry_ignored",
+      "status": "killed"
     },
     {
-      "mutant": "fare_expiry_removed",
-      "status": "killed",
-      "exit_code": 1,
-      "seconds": 0.138
+      "module": "fare_lock.py",
+      "mutant": "current_multiplier_charged",
+      "status": "killed"
     },
     {
-      "mutant": "fare_expiry_boundary",
-      "status": "killed",
-      "exit_code": 1,
-      "seconds": 0.135
+      "module": "money.py",
+      "mutant": "rounding_half_even",
+      "status": "killed"
     },
     {
-      "mutant": "fare_rounding_down",
-      "status": "killed",
-      "exit_code": 1,
-      "seconds": 0.148
+      "module": "fare_lock.py",
+      "mutant": "unknown_quote_409",
+      "status": "killed"
     },
     {
-      "mutant": "fare_unknown_status",
-      "status": "killed",
-      "exit_code": 1,
-      "seconds": 0.136
+      "module": "fare_lock.py",
+      "mutant": "fare_status_201",
+      "status": "killed"
     },
     {
-      "mutant": "fare_expired_status",
-      "status": "killed",
-      "exit_code": 1,
-      "seconds": 0.131
+      "module": "earnings_reconciler.py",
+      "mutant": "adjustment_sign_reversed",
+      "status": "killed"
     },
     {
-      "mutant": "ledger_delta_sign_flip",
-      "status": "killed",
-      "exit_code": 1,
-      "seconds": 0.145
+      "module": "earnings_reconciler.py",
+      "mutant": "adjustment_reason_changed",
+      "status": "killed"
     },
     {
-      "mutant": "ledger_adjustments_skipped",
-      "status": "killed",
-      "exit_code": 1,
-      "seconds": 0.133
+      "module": "earnings_reconciler.py",
+      "mutant": "drift_off_by_one",
+      "status": "killed"
     },
     {
-      "mutant": "ledger_history_mutated",
-      "status": "killed",
-      "exit_code": 1,
-      "seconds": 0.134
+      "module": "earnings_reconciler.py",
+      "mutant": "overpayment_not_adjusted",
+      "status": "killed"
     },
     {
-      "mutant": "ledger_drift_off_by_one",
-      "status": "killed",
-      "exit_code": 1,
-      "seconds": 0.133
+      "module": "money.py",
+      "mutant": "format_cents_unpadded",
+      "status": "killed"
     },
     {
-      "mutant": "adjustment_amount_off_by_one",
-      "status": "killed",
-      "exit_code": 1,
-      "seconds": 0.129
+      "module": "money.py",
+      "mutant": "split_loses_remainder",
+      "status": "killed"
     },
     {
-      "mutant": "dispatch_created_status",
-      "status": "killed",
-      "exit_code": 1,
-      "seconds": 0.13
+      "module": "heartbeat.py",
+      "mutant": "stale_classified_available",
+      "status": "killed"
     },
     {
-      "mutant": "dispatch_conflict_status",
-      "status": "killed",
-      "exit_code": 1,
-      "seconds": 0.148
+      "module": "idempotency.py",
+      "mutant": "registry_repeat_not_reported",
+      "status": "killed"
     },
     {
-      "mutant": "fare_mismatch_counter",
-      "status": "killed",
-      "exit_code": 1,
-      "seconds": 0.136
+      "module": "validation.py",
+      "mutant": "missing_section_accepted",
+      "status": "killed"
+    },
+    {
+      "module": "config.py",
+      "mutant": "cache_ttl_sixty",
+      "status": "killed"
+    },
+    {
+      "module": "pg_store.py",
+      "mutant": "offer_statement_placeholder_dropped",
+      "status": "killed"
+    },
+    {
+      "module": "cache_store.py",
+      "mutant": "summary_cache_key_changed",
+      "status": "killed"
+    },
+    {
+      "module": "server.py",
+      "mutant": "health_status_inverted",
+      "status": "killed"
+    },
+    {
+      "module": "metrics.py",
+      "mutant": "slo_status_inverted",
+      "status": "killed"
+    },
+    {
+      "module": "reporting.py",
+      "mutant": "summary_offers_key_dropped",
+      "status": "killed"
+    },
+    {
+      "module": "seed_data.py",
+      "mutant": "seed_driver_count_changed",
+      "status": "killed"
+    },
+    {
+      "module": "audit_trail.py",
+      "mutant": "audit_verify_always_false",
+      "status": "killed"
+    },
+    {
+      "module": "models.py",
+      "mutant": "identifier_not_stripped",
+      "status": "killed"
     }
-  ]
+  ],
+  "survived": []
 }

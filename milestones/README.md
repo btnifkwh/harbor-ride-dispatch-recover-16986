@@ -1,3 +1,10 @@
 # Milestones
 
-M1 broken baseline, M2 dispatch recovery, M3 telemetry recovery, M4 fare and ledger recovery. DAG.json is acyclic, each checkpoint carries its recovery snapshot, state metrics and SQL marker, and trace.jsonl records timestamps, durations and token estimates (characters divided by four, labelled as estimates).
+Version 3.0.0. The DAG in DAG.json is acyclic with four
+milestones, m1 through m4, each pointing at its checkpoint
+directory under checkpoints. Every checkpoint carries a
+snapshot description, a metrics file recording the snapshot
+digest, and a verify.sh script that runs the compliance scan
+and the checkpoint check into a temporary directory, so no
+sealed file is rewritten and no bytecode is left behind.
+Hour boxes sum to the forty hour estimate in the DAG.

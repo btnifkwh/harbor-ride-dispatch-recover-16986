@@ -1,0 +1,160 @@
+{
+  "spdxVersion": "SPDX-2.3",
+  "dataLicense": "CC0-1.0",
+  "SPDXID": "SPDXRef-DOCUMENT",
+  "name": "harbor-ride-dispatch-recover-16986",
+  "documentNamespace": "https://example.invalid/spdx/harbor-ride-dispatch-recover-16986-3.0.0",
+  "creationInfo": {
+    "created": "2026-12-30T00:00:00Z",
+    "creators": [
+      "Tool: manual-inventory"
+    ]
+  },
+  "packages": [
+    {
+      "name": "harbor-ride-dispatch-recover-16986",
+      "SPDXID": "SPDXRef-Package-harbor-dispatch",
+      "versionInfo": "3.0.0",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT",
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "pg8000",
+      "SPDXID": "SPDXRef-Package-pg8000",
+      "versionInfo": "1.31.2",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "BSD-3-Clause",
+      "licenseDeclared": "BSD-3-Clause",
+      "copyrightText": "NOASSERTION",
+      "comment": "Direct dependency, Postgres driver."
+    },
+    {
+      "name": "redis",
+      "SPDXID": "SPDXRef-Package-redis-py",
+      "versionInfo": "5.2.1",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT",
+      "copyrightText": "NOASSERTION",
+      "comment": "Direct dependency, Redis client."
+    },
+    {
+      "name": "scramp",
+      "SPDXID": "SPDXRef-Package-scramp",
+      "versionInfo": "1.4.5",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT-0",
+      "licenseDeclared": "MIT-0",
+      "copyrightText": "NOASSERTION",
+      "comment": "Transitive dependency of pg8000."
+    },
+    {
+      "name": "asn1crypto",
+      "SPDXID": "SPDXRef-Package-asn1crypto",
+      "versionInfo": "1.5.1",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT",
+      "copyrightText": "NOASSERTION",
+      "comment": "Transitive dependency of scramp."
+    },
+    {
+      "name": "python-dateutil",
+      "SPDXID": "SPDXRef-Package-python-dateutil",
+      "versionInfo": "2.9.0.post0",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "Apache-2.0 AND BSD-3-Clause",
+      "licenseDeclared": "Apache-2.0 AND BSD-3-Clause",
+      "copyrightText": "NOASSERTION",
+      "comment": "Transitive dependency of pg8000."
+    },
+    {
+      "name": "six",
+      "SPDXID": "SPDXRef-Package-six",
+      "versionInfo": "1.16.0",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT",
+      "copyrightText": "NOASSERTION",
+      "comment": "Transitive dependency of python-dateutil."
+    },
+    {
+      "name": "python",
+      "SPDXID": "SPDXRef-Package-python",
+      "versionInfo": "3.12.7",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "PSF-2.0",
+      "licenseDeclared": "PSF-2.0",
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "postgres",
+      "SPDXID": "SPDXRef-Package-postgres",
+      "versionInfo": "16.4",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "PostgreSQL",
+      "licenseDeclared": "PostgreSQL",
+      "copyrightText": "NOASSERTION",
+      "comment": "Server image postgres:16.4-alpine."
+    },
+    {
+      "name": "redis-server",
+      "SPDXID": "SPDXRef-Package-redis-server",
+      "versionInfo": "7.2",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "BSD-3-Clause",
+      "licenseDeclared": "BSD-3-Clause",
+      "copyrightText": "NOASSERTION",
+      "comment": "Server image redis:7.2-alpine, BSD licensed 7.2 line."
+    }
+  ],
+  "relationships": [
+    {
+      "spdxElementId": "SPDXRef-DOCUMENT",
+      "relatedSpdxElement": "SPDXRef-Package-harbor-dispatch",
+      "relationshipType": "DESCRIBES"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-harbor-dispatch",
+      "relatedSpdxElement": "SPDXRef-Package-pg8000",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-harbor-dispatch",
+      "relatedSpdxElement": "SPDXRef-Package-redis-py",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-pg8000",
+      "relatedSpdxElement": "SPDXRef-Package-scramp",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-pg8000",
+      "relatedSpdxElement": "SPDXRef-Package-python-dateutil",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-scramp",
+      "relatedSpdxElement": "SPDXRef-Package-asn1crypto",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-python-dateutil",
+      "relatedSpdxElement": "SPDXRef-Package-six",
+      "relationshipType": "DEPENDS_ON"
+    }
+  ]
+}

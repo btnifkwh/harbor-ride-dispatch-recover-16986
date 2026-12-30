@@ -1,8 +1,0 @@
-{"ts": "2026-12-28T17:38:14.947277+00:00", "milestone": "m1", "step": "snapshot_replay", "duration_ms": 7, "tokens_estimate": 1685}
-{"ts": "2026-12-28T17:38:14.947297+00:00", "milestone": "m1", "step": "state_sealed", "duration_ms": 1, "tokens_estimate": 101}
-{"ts": "2026-12-28T17:38:14.953529+00:00", "milestone": "m2", "step": "snapshot_replay", "duration_ms": 6, "tokens_estimate": 1736}
-{"ts": "2026-12-28T17:38:14.953542+00:00", "milestone": "m2", "step": "state_sealed", "duration_ms": 1, "tokens_estimate": 102}
-{"ts": "2026-12-28T17:38:14.959608+00:00", "milestone": "m3", "step": "snapshot_replay", "duration_ms": 5, "tokens_estimate": 1651}
-{"ts": "2026-12-28T17:38:14.959620+00:00", "milestone": "m3", "step": "state_sealed", "duration_ms": 1, "tokens_estimate": 100}
-{"ts": "2026-12-28T17:38:14.965680+00:00", "milestone": "m4", "step": "snapshot_replay", "duration_ms": 5, "tokens_estimate": 1656}
-{"ts": "2026-12-28T17:38:14.965692+00:00", "milestone": "m4", "step": "state_sealed", "duration_ms": 1, "tokens_estimate": 104}

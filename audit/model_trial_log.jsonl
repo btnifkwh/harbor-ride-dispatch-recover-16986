@@ -1,4 +1,0 @@
-{"ts": "2026-12-28T17:40:23.333865+00:00", "phase": "isolated_setup", "withheld_from_solver": ["tests", "solution", "checkpoints", "audit"], "network_used": false, "duration_ms": 3}
-{"ts": "2026-12-28T17:40:23.403532+00:00", "phase": "solve_trial_submission", "exit_code": 0, "stdout_tail": ["}"], "duration_ms": 70}
-{"ts": "2026-12-28T17:40:24.164656+00:00", "phase": "grader_mounted_after_solve", "exit_code": 0, "tail": ["Ran 47 tests in 0.620s", "OK"], "duration_ms": 761}
-{"ts": "2026-12-28T17:40:24.164688+00:00", "phase": "trial_verdict", "passed": true}

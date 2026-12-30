@@ -1,4 +1,0 @@
-{"dispatch_201": 40, "dispatch_409": 0, "event": "ghost_offer_storm", "ghost_offers": 22}
-{"dlq_count": 0, "event": "telemetry_stall", "lag": 3160, "processed_pings": 40}
-{"event": "fare_rollover", "fare_409": 0, "fare_mismatches": 40}
-{"adjustments": 0, "drift_cents": -3475, "event": "ledger_drift_hidden", "ledger_unchanged": false}

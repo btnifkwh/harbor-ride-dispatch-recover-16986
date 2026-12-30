@@ -1,48 +1,114 @@
-# Offline two-container replay with clean teardown:
-#   docker compose build
-#   docker compose run --rm app
-#   docker compose down -v --remove-orphans
 services:
-  app:
-    build:
-      context: .
-      target: runtime
-    image: harbor-ride-dispatch-recover-16986:1.0.0
-    volumes:
-      - ./environment:/app/environment:ro
-    depends_on:
-      db:
-        condition: service_healthy
-    cpus: 1.0
-    mem_limit: 768m
-    network_mode: none
   db:
-    image: postgres:16.4-alpine3.20
+    image: postgres:16.4-alpine
     environment:
-      POSTGRES_DB: dispatch_recovery
-      POSTGRES_USER: operator
-      POSTGRES_PASSWORD: synthetic-local-only
+      POSTGRES_DB: harbor_dispatch
+      POSTGRES_USER: harbor
+      POSTGRES_HOST_AUTH_METHOD: trust
     volumes:
-      - ./environment/schema.sql:/docker-entrypoint-initdb.d/schema.sql:ro
-      - db-data:/var/lib/postgresql/data
+      - ./environment/db/init:/docker-entrypoint-initdb.d:ro
+      - harbor_pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U operator -d dispatch_recovery"]
+      test: ["CMD-SHELL", "pg_isready -U harbor -d harbor_dispatch"]
       interval: 2s
       timeout: 2s
       retries: 15
-    cpus: 1.0
-    mem_limit: 768m
-  grader:
-    profiles: ["grade"]
+    networks:
+      - harbor_internal
+
+  cache:
+    image: redis:7.2-alpine
+    command: ["redis-server", "--appendonly", "no"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      timeout: 2s
+      retries: 15
+    networks:
+      - harbor_internal
+
+  api:
     build:
       context: .
-      target: grader
-    image: harbor-ride-dispatch-recover-16986-grader:1.0.0
+      dockerfile: Dockerfile
+    depends_on:
+      db:
+        condition: service_healthy
+      cache:
+        condition: service_healthy
+    environment:
+      PGHOST: db
+      PGPORT: "5432"
+      PGDATABASE: harbor_dispatch
+      PGUSER: harbor
+      REDIS_HOST: cache
+      REDIS_PORT: "6379"
+      API_HOST: "0.0.0.0"
+      API_PORT: "8080"
+    command: ["python3", "-m", "app", "serve"]
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/health', timeout=3)"]
+      interval: 2s
+      timeout: 4s
+      retries: 15
+    networks:
+      - harbor_internal
+
+  solve:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    depends_on:
+      db:
+        condition: service_healthy
+      cache:
+        condition: service_healthy
     volumes:
-      - ./environment:/app/environment:ro
-      - ./tests:/app/tests:ro
-    cpus: 1.0
-    mem_limit: 768m
-    network_mode: none
+      - ./environment:/workspace/environment
+      - ./instruction.md:/workspace/instruction.md:ro
+      - ./requirements.lock:/workspace/requirements.lock:ro
+    environment:
+      PGHOST: db
+      PGPORT: "5432"
+      PGDATABASE: harbor_dispatch
+      PGUSER: harbor
+      REDIS_HOST: cache
+      REDIS_PORT: "6379"
+    command: ["python3", "-m", "app", "replay"]
+    networks:
+      - harbor_internal
+
+  verify:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    depends_on:
+      db:
+        condition: service_healthy
+      cache:
+        condition: service_healthy
+      api:
+        condition: service_healthy
+    working_dir: /workspace
+    volumes:
+      - .:/workspace
+    environment:
+      PGHOST: db
+      PGPORT: "5432"
+      PGDATABASE: harbor_dispatch
+      PGUSER: harbor
+      REDIS_HOST: cache
+      REDIS_PORT: "6379"
+      API_BASE_URL: http://api:8080
+      REQUIRE_LIVE_INFRA: "1"
+    command: ["sh", "audit/verify_all.sh"]
+    networks:
+      - harbor_internal
+
 volumes:
-  db-data:
+  harbor_pgdata:
+
+networks:
+  harbor_internal:
+    driver: bridge
+    internal: true

@@ -1,8 +1,8 @@
 #!/bin/sh
-# Single verification entrypoint.
-# Local sandbox (no Docker required):  bash audit/verify_all.sh
-# Containerised replay:                docker compose --profile grade run --rm grader
-# Clean teardown afterwards:           docker compose down -v --remove-orphans
+# Verification entrypoint. Works from a clean checkout and
+# inside the pinned container image with locked drivers.
 set -eu
-cd "$(dirname "$0")/.."
-python3 audit/verify_impl.py
+export PYTHONDONTWRITEBYTECODE=1
+ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+cd "$ROOT"
+exec python3 -B audit/verify_all.py

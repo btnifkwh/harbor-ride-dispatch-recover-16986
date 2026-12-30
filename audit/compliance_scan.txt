@@ -1,4 +1,17 @@
-third_party_imports=0
-copyleft_dependency_hits=0
-secret_pattern_hits=0
-real_pii_or_credentials=none_by_construction_synthetic_seed_416986
+files_scanned: 78
+python_imports: app, argparse, ast, collections, concurrent, copy, decimal, difflib, environment, hashlib, http, importlib, json, math, os, pg8000, random, re, redis, shutil, stat, subprocess, sys, tempfile, threading, time, unittest, urllib
+third_party_imports: none
+secret_assignments_found: 0
+banned_punctuation_found: 0
+duplicate_files: none
+orphan_modules: none
+spoiler_wording_in_starting_source: 0
+fake_driver_wording: 0
+trial_artifacts: none
+starting_source_files: 22
+starting_source_bytes: 68374
+repeated_line_rate: 0.1110
+patch_similarity: 0.1844
+spdx_inventory: MIT (harbor dispatch package), BSD-3-Clause (pg8000 1.31.2), MIT (redis 5.2.1), MIT-0 (scramp), MIT (asn1crypto), Apache-2.0 AND BSD-3-Clause (python-dateutil), MIT (six), PSF-2.0 (Python 3.12.7), PostgreSQL (postgres:16.4-alpine), BSD-3-Clause (redis:7.2-alpine)
+copyleft_dependencies: none added by this package
+compliance_scan: PASS

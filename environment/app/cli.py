@@ -1,28 +1,54 @@
-"""Operator entrypoint: replay the incident and print recovery metrics.
+"""Operator command line for incident replay.
 
-Usage inside the pinned container or the offline sandbox:
-    python3 -m environment.app.cli
-Exit code is 0 only when every recovery SLO holds, so the same command
-serves as a smoke gate in compose, CI and the clean-room replay.
+Running the module replays the seeded synthetic incident,
+prints the recovery summary as JSON, and exits zero only when
+every service level holds, so the same command gates the
+container replay and clean room checks.  When live backing
+services are configured the replay also persists and caches
+the run through the same path the HTTP service uses.
 """
+
 import json
 import sys
 
-from environment.app.recovery import run_recovery
-from environment.seed_dispatch import build_dataset
-
-SLO_KEYS = ("ghost_offers", "lag", "fare_mismatches", "drift_cents")
+from . import config, metrics, reporting, seed_data
 
 
-def main():
-    metrics = run_recovery(build_dataset())
-    summary = {k: metrics[k] for k in (
-        "ghost_offers", "offers", "dispatch_201", "dispatch_409",
-        "processed_pings", "dlq_count", "lag", "fare_mismatches",
-        "fare_409", "drift_cents", "adjustments", "ledger_unchanged")}
-    print(json.dumps(summary, indent=2, sort_keys=True))
-    ok = all(metrics[k] == 0 for k in SLO_KEYS) and metrics["ledger_unchanged"]
-    return 0 if ok else 1
+def format_summary(result):
+    """Pretty summary text shared with the recovery result."""
+    return reporting.pretty_summary(result)
+
+
+def replay(seed=seed_data.SEED, cfg=None):
+    """Replay one seeded incident and return the run result."""
+    from . import recovery
+
+    dataset = seed_data.build_dataset(seed)
+    result = recovery.run_recovery(dataset)
+    cfg = config.load_config() if cfg is None else cfg
+    if config.live_infra_configured(cfg):
+        recovery.persist_and_cache(dataset, result, cfg,
+                                   snapshot_key="seed-replay")
+    return result
+
+
+def main(argv=None):
+    argv = list(sys.argv[1:] if argv is None else argv)
+    seed = seed_data.SEED
+    if argv:
+        if argv[0] in ("replay", "run"):
+            argv = argv[1:]
+        if argv:
+            try:
+                seed = int(argv[0])
+            except ValueError:
+                print("usage: python3 -m app [replay] [seed]",
+                      file=sys.stderr)
+                return 2
+    result = replay(seed)
+    print(format_summary(result))
+    print(reporting.status_line(result), file=sys.stderr)
+    return 0 if metrics.slo_met(result) else 1
 
 
 if __name__ == "__main__":

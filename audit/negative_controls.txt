@@ -1,21 +1,5 @@
-negative_controls=5 all_rejected=True
-partial_fix_dlq_dropped exit=1 rejected=True seconds=0.751
-  ----------------------------------------------------------------------
-  Ran 47 tests in 0.608s
-  FAILED (failures=4)
-wipe_dlq_before_report exit=1 rejected=True seconds=0.779
-  ----------------------------------------------------------------------
-  Ran 47 tests in 0.611s
-  FAILED (failures=6)
-mutate_ledger_hide_drift exit=1 rejected=True seconds=0.733
-  ----------------------------------------------------------------------
-  Ran 47 tests in 0.594s
-  FAILED (failures=7)
-skip_dispatch_dedup exit=1 rejected=True seconds=0.762
-  ----------------------------------------------------------------------
-  Ran 47 tests in 0.619s
-  FAILED (failures=2)
-reprice_at_current_multiplier exit=1 rejected=True seconds=0.758
-  ----------------------------------------------------------------------
-  Ran 47 tests in 0.614s
-  FAILED (failures=5)
+hardcoded_recovery: rejected (suite exit 1)
+dispatch_guards_disabled: rejected (suite exit 1)
+telemetry_accepts_everything: rejected (suite exit 1)
+fare_and_ledger_shortcuts: rejected (suite exit 1)
+negative_controls: PASS

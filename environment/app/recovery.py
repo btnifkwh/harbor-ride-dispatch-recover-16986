@@ -1,168 +1,123 @@
-"""Ride dispatch and settlement recovery core.
+"""Recovery orchestrator composing every stage module.
 
-Pure standard library module. The four public functions below are the
-incident surface: dispatch offers, telemetry drain, fare confirmation
-and ledger reconciliation. Inputs are plain dicts so the same code runs
-in the offline sandbox, in the pinned container and under the grader.
+The four public stage functions keep their names and return
+shapes: dispatch, drain_telemetry, confirm_fares and
+reconcile_ledger.  run_recovery validates and normalises one
+incident dataset, runs the four stages, assembles service
+level metrics, records a hash chained audit trail, and returns
+the summary every surface shares.  Persistence and caching
+live behind persist_and_cache so the pure run stays replayable
+offline while the HTTP and CLI paths write through to real
+Postgres and Redis when they are configured.
 """
-import copy
-import hashlib
-import json
-import math
-from decimal import Decimal, ROUND_HALF_UP
 
-HEARTBEAT_TTL_S = 30
+from . import audit_trail
+from . import cache_store
+from . import cli
+from . import config
+from . import dispatch_api
+from . import earnings_reconciler
+from . import fare_lock
+from . import geo
+from . import heartbeat
+from . import idempotency
+from . import metrics
+from . import models
+from . import money
+from . import pg_store
+from . import reporting
+from . import seed_data
+from . import server
+from . import surge_worker
+from . import validation
 
+HEARTBEAT_TTL_S = heartbeat.HEARTBEAT_TTL_S
 
-def _ledger_hash(ledger):
-    canonical = json.dumps(ledger, sort_keys=True, separators=(",", ":"))
-    return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
-
-
-def _is_number(value):
-    return isinstance(value, (int, float)) and not isinstance(value, bool)
-
-
-def dispatch(drivers, requests, now):
-    """Legacy dispatch path kept as the incident baseline.
-
-    Faults: heartbeat age and online status are never checked, and the
-    dispatch_key is never deduplicated, so parallel retries fan out to
-    offline drivers and repeat offers for one rider request.
-    """
-    offers = []
-    statuses = []
-    ghost_offers = 0
-    by_id = {d["driver_id"]: d for d in drivers}
-    for request in requests:
-        chosen = None
-        for driver in sorted(drivers, key=lambda d: d["driver_id"]):
-            if driver["zone"] == request["zone"]:
-                chosen = driver
-                break
-        if chosen is None and drivers:
-            chosen = sorted(drivers, key=lambda d: d["driver_id"])[0]
-        if chosen is None:
-            statuses.append(409)
-            continue
-        age = now - chosen["last_heartbeat"]
-        if chosen["status"] != "online" or age > HEARTBEAT_TTL_S:
-            ghost_offers += 1
-        offers.append({"dispatch_key": request["dispatch_key"],
-                       "driver_id": chosen["driver_id"], "zone": request["zone"]})
-        statuses.append(201)
-    return {"offers": offers, "statuses": statuses, "ghost_offers": ghost_offers,
-            "drivers_by_id": by_id}
+dispatch = dispatch_api.dispatch
+drain_telemetry = surge_worker.drain_telemetry
+confirm_fares = fare_lock.confirm_fares
+reconcile_ledger = earnings_reconciler.reconcile_ledger
 
 
-def drain_telemetry(pings):
-    """Legacy surge worker drain kept as the incident baseline.
-
-    Fault: the first corrupt ping stops the drain. Everything queued
-    behind a NaN or out of bounds coordinate is stranded, so lag grows
-    while no dead letter queue ever receives the poison pill.
-    """
-    processed = 0
-    valid_total = 0
-    for ping in pings:
-        lat = ping.get("lat")
-        lon = ping.get("lon")
-        ok = (_is_number(lat) and _is_number(lon) and math.isfinite(lat)
-              and math.isfinite(lon) and -90.0 <= lat <= 90.0
-              and -180.0 <= lon <= 180.0)
-        if ok:
-            valid_total += 1
-    for ping in pings:
-        lat = ping.get("lat")
-        lon = ping.get("lon")
-        ok = (_is_number(lat) and _is_number(lon) and math.isfinite(lat)
-              and math.isfinite(lon) and -90.0 <= lat <= 90.0
-              and -180.0 <= lon <= 180.0)
-        if not ok:
-            break
-        processed += 1
-    return {"processed": processed, "dlq": [], "dlq_count": 0,
-            "lag": valid_total - processed}
-
-
-def confirm_fares(quotes, confirms, now):
-    """Legacy fare confirmation kept as the incident baseline.
-
-    Faults: confirmation reprices at whatever multiplier is current
-    after a surge rollover instead of the locked quote, and expired
-    quotes still confirm, so riders are charged a fare never quoted.
-    """
-    by_id = {q["quote_id"]: q for q in quotes}
-    results = []
-    mismatches = 0
-    for confirm in confirms:
-        quote = by_id.get(confirm["quote_id"])
-        if quote is None:
-            results.append({"quote_id": confirm["quote_id"], "status": 404,
-                            "fare_cents": None})
-            continue
-        multiplier = Decimal(str(quote["current_multiplier"]))
-        fare = int((Decimal(quote["base_cents"]) * multiplier).quantize(
-            Decimal("1"), rounding=ROUND_HALF_UP))
-        locked = Decimal(str(quote["locked_multiplier"]))
-        expected = int((Decimal(quote["base_cents"]) * locked).quantize(
-            Decimal("1"), rounding=ROUND_HALF_UP))
-        if fare != expected:
-            mismatches += 1
-        results.append({"quote_id": quote["quote_id"], "status": 200,
-                        "fare_cents": fare})
-    return {"results": results, "fare_mismatches": mismatches}
-
-
-def reconcile_ledger(ledger, payouts):
-    """Legacy reconciliation kept as the incident baseline.
-
-    Fault: drift is hidden by rewriting historical trip rows in place.
-    Totals look balanced afterwards, but the ledger hash changes and
-    the audit trail for what each trip originally earned is destroyed.
-    """
-    hash_before = _ledger_hash(ledger)
-    ledger_after = copy.deepcopy(ledger)
-    expected = {}
-    for row in ledger:
-        expected[row["driver_id"]] = expected.get(row["driver_id"], 0) + row["amount_cents"]
-    paid = {}
-    for row in payouts:
-        paid[row["driver_id"]] = paid.get(row["driver_id"], 0) + row["paid_cents"]
-    for driver_id in sorted(set(expected) | set(paid)):
-        delta = paid.get(driver_id, 0) - expected.get(driver_id, 0)
-        for row in ledger_after:
-            if row["driver_id"] == driver_id and delta != 0:
-                row["amount_cents"] += delta
-                break
-    drift = sum(expected.values()) - sum(paid.values())
-    return {"adjustments": [], "drift_cents": drift,
-            "ledger_after": ledger_after, "ledger_hash_before": hash_before,
-            "ledger_hash_after": _ledger_hash(ledger_after)}
-
-
-def run_recovery(dataset):
-    """Run all four recovery paths over one incident dataset."""
-    now = dataset["now"]
-    dispatch_out = dispatch(dataset["drivers"], dataset["requests"], now)
-    telemetry_out = drain_telemetry(dataset["pings"])
-    fare_out = confirm_fares(dataset["quotes"], dataset["confirms"], now)
-    ledger_out = reconcile_ledger(dataset["ledger"], dataset["payouts"])
+def _stage_context(dataset, cfg):
+    """Cross stage context gathered before the stages run."""
+    registry = idempotency.KeyRegistry()
+    arrivals = registry.observe(
+        [row["dispatch_key"] for row in dataset["requests"]])
     return {
-        "ghost_offers": dispatch_out["ghost_offers"],
-        "offers": len(dispatch_out["offers"]),
-        "dispatch_201": dispatch_out["statuses"].count(201),
-        "dispatch_409": dispatch_out["statuses"].count(409),
-        "processed_pings": telemetry_out["processed"],
-        "dlq_count": telemetry_out["dlq_count"],
-        "lag": telemetry_out["lag"],
-        "fare_mismatches": fare_out["fare_mismatches"],
-        "fare_409": sum(1 for r in fare_out["results"] if r["status"] == 409),
-        "drift_cents": ledger_out["drift_cents"],
-        "adjustments": len(ledger_out["adjustments"]),
-        "ledger_unchanged": ledger_out["ledger_hash_before"] == ledger_out["ledger_hash_after"],
-        "dispatch": dispatch_out,
-        "telemetry": telemetry_out,
-        "fares": fare_out,
-        "ledger": ledger_out,
+        "config": config.describe(cfg),
+        "dataset": seed_data.dataset_profile(dataset),
+        "counts": models.dataset_counts(dataset),
+        "roster": heartbeat.roster_summary(dataset["drivers"],
+                                           dataset["now"]),
+        "heartbeat_ages": heartbeat.age_histogram(dataset["drivers"],
+                                                  dataset["now"]),
+        "zones": geo.zone_counts(dataset["drivers"]),
+        "coordinates": geo.coordinate_summary(dataset["pings"]),
+        "bounding_box": geo.bounding_box(dataset["pings"]),
+        "dispatch_arrivals": arrivals,
+        "duplicate_keys": idempotency.duplicate_keys(dataset["requests"]),
+        "ledger_cents": money.total_cents(dataset["ledger"],
+                                          "amount_cents"),
+        "paid_cents": money.total_cents(dataset["payouts"],
+                                        "paid_cents"),
+        "routes": server.route_table(),
+        "cache_keys": cache_store.key_plan(),
+        "statements": sorted(pg_store.statement_plan()),
     }
+
+
+def run_recovery(dataset, cfg=None):
+    """Run all four recovery stages over one incident dataset."""
+    cfg = config.load_config() if cfg is None else cfg
+    validation.validate_dataset(dataset)
+    now = dataset["now"]
+    context = _stage_context(dataset, cfg)
+    log = audit_trail.EventLog()
+    log.record("dataset", {"counts": context["counts"], "now": now})
+
+    dispatch_out = dispatch_api.dispatch(
+        dataset["drivers"], dataset["requests"], now)
+    log.record("dispatch", dispatch_api.dispatch_summary(dispatch_out))
+
+    telemetry_out = surge_worker.drain_telemetry(dataset["pings"])
+    log.record("telemetry", surge_worker.telemetry_summary(telemetry_out))
+
+    fare_out = fare_lock.confirm_fares(
+        dataset["quotes"], dataset["confirms"], now)
+    log.record("fares", fare_lock.fare_summary(fare_out))
+
+    ledger_out = earnings_reconciler.reconcile_ledger(
+        dataset["ledger"], dataset["payouts"])
+    log.record("ledger", earnings_reconciler.ledger_summary(ledger_out))
+
+    result = metrics.build_metrics(dispatch_out, telemetry_out,
+                                   fare_out, ledger_out)
+    result["dispatch"] = dispatch_out
+    result["telemetry"] = telemetry_out
+    result["fares"] = fare_out
+    result["ledger"] = ledger_out
+    result["context"] = context
+    result["audit"] = log.summary()
+    result["audit_events"] = log.events()
+    result["summary"] = reporting.summary_dict(result)
+    result["summary_text"] = cli.format_summary(result)
+    result["status_line"] = reporting.status_line(result)
+    result["slo"] = metrics.slo_status(result)
+    return result
+
+
+def persist_and_cache(dataset, result, cfg=None, snapshot_key="latest"):
+    """Write a run through to Postgres and Redis when configured."""
+    cfg = config.load_config() if cfg is None else cfg
+    persisted = None
+    if cfg.get("PGHOST"):
+        persisted = pg_store.persist_recovery(
+            dataset, result, cfg, snapshot_key=snapshot_key)
+    cached = cache_store.cache_recovery(result, cfg)
+    return {"persisted": persisted, "cached": cached}
+
+
+def make_http_server(host, port):
+    """HTTP server bound to the recovery routes."""
+    return server.make_server(host, port)
