@@ -15,4 +15,5 @@ repeated_line_rate: 0.1110
 patch_similarity: 0.1844
 spdx_inventory: MIT (harbor dispatch package), BSD-3-Clause (pg8000 1.31.2), MIT (redis 5.2.1), MIT-0 (scramp), MIT (asn1crypto), Apache-2.0 AND BSD-3-Clause (python-dateutil), MIT (six), PSF-2.0 (Python 3.12.7), PostgreSQL (postgres:16.4-alpine), BSD-3-Clause (redis:7.2-alpine)
 copyleft_dependencies: none added by this package
+compose_verify_state_sensitive: yes
 compliance_scan: PASS

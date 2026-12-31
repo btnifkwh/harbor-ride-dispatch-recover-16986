@@ -7,12 +7,15 @@ clean-room execution path:
     docker compose run --rm verify
     docker compose down -v --remove-orphans
 
-The verify service runs the full suite against real
-Postgres 16.4, real Redis 7.2 and the HTTP api service on an
-internal bridge network. Without a container runtime the
-offline suites and audit runners execute in a plain checkout,
-with live integration checks skipping until PGHOST,
-REDIS_HOST and API_BASE_URL are configured:
+The verify service runs the full suite directly against the
+mounted workspace, so it judges the workspace exactly as
+staged: the starting baseline exits nonzero and a correct
+repair exits 0. It runs against real Postgres 16.4, real
+Redis 7.2 and the HTTP api service on an internal bridge
+network, and the api service mounts environment/app
+read-only so it serves the staged source. The offline full
+matrix audit pipeline, which replays every variant in scratch
+copies, is the local path:
 
     sh audit/verify_all.sh
 
@@ -75,11 +78,11 @@ dead letter identifier sets beside it. The solve service
 mounts only environment, instruction.md and
 requirements.lock, and replays the seeded incident.
 
-## Honesty notes
+## Evidence notes
 
-Authoring sandbox had no Docker daemon, so container timings
-are not claimed here. Offline numbers in audit were measured
-by running the scripts in this repository locally. Live
+Host live compose evidence is recorded in
+audit/live_compose_proof.txt, and the real external model
+blind trial evidence is recorded beside it in audit. Live
 Postgres, Redis and HTTP behaviour is exercised by
 tests/test_live_integration.py whenever the compose verify
 environment is present, and that suite is part of the

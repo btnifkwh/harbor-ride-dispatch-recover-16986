@@ -184,7 +184,17 @@ def scan():
             alternative = fh.read()
         similarity = SequenceMatcher(None, reference,
                                      alternative).ratio()
-    ok = (not third_party and not secret_hits and not banned_hits
+    compose_path = os.path.join(ROOT, "docker-compose.yml")
+    with open(compose_path, encoding="utf-8") as fh:
+        compose_text = fh.read()
+    verify_section = compose_text.split("\n  verify:", 1)[-1]
+    compose_state_sensitive = (
+        'command: ["python3", "-B", "-m", "unittest", '
+        '"discover", "-s", "tests", "-v"]' in verify_section
+        and "verify_all" not in verify_section
+        and "./environment/app:/workspace/environment/app:ro"
+        in compose_text)
+    ok = (compose_state_sensitive and not third_party and not secret_hits and not banned_hits
           and not duplicates and not orphans and not spoiler_hits
           and not fake_hits and not fake_trial_hits
           and len(host_evidence_hits) == len(HOST_EVIDENCE_FILES)
@@ -216,6 +226,8 @@ def scan():
         "PSF-2.0 (Python 3.12.7), PostgreSQL (postgres:16.4-alpine), "
         "BSD-3-Clause (redis:7.2-alpine)",
         "copyleft_dependencies: none added by this package",
+        "compose_verify_state_sensitive: %s" % (
+            "yes" if compose_state_sensitive else "no"),
         "compliance_scan: %s" % ("PASS" if ok else "FAIL"),
     ]
     return ok, report

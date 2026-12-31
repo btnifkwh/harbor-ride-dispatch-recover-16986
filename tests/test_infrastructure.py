@@ -237,6 +237,13 @@ class ContainerTest(unittest.TestCase):
         self.assertIn("REQUIRE_LIVE_INFRA", compose)
         self.assertIn("API_BASE_URL: http://api:8080", compose)
         self.assertIn("./environment:/workspace/environment", compose)
+        self.assertIn(
+            "./environment/app:/workspace/environment/app:ro", compose)
+        verify_section = compose.split("\n  verify:", 1)[-1]
+        self.assertIn(
+            'command: ["python3", "-B", "-m", "unittest", '
+            '"discover", "-s", "tests", "-v"]', verify_section)
+        self.assertNotIn("verify_all", verify_section)
 
 
 class LicenseTest(unittest.TestCase):

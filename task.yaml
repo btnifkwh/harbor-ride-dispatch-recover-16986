@@ -38,6 +38,7 @@ tests:
   properties: tests/test_properties.py
 verification:
   entrypoint: audit/verify_all.sh
+  compose_verify: python3 -B -m unittest discover -s tests -v
   manifest: audit/SHA256SUMS
   live_env: REQUIRE_LIVE_INFRA
 milestones:

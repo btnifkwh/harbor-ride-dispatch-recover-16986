@@ -45,6 +45,8 @@ services:
       REDIS_PORT: "6379"
       API_HOST: "0.0.0.0"
       API_PORT: "8080"
+    volumes:
+      - ./environment/app:/workspace/environment/app:ro
     command: ["python3", "-m", "app", "serve"]
     healthcheck:
       test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/health', timeout=3)"]
@@ -101,7 +103,7 @@ services:
       REDIS_PORT: "6379"
       API_BASE_URL: http://api:8080
       REQUIRE_LIVE_INFRA: "1"
-    command: ["sh", "audit/verify_all.sh"]
+    command: ["python3", "-B", "-m", "unittest", "discover", "-s", "tests", "-v"]
     networks:
       - harbor_internal
 
